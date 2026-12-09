@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.stillwell/
+.env
+generated_images/

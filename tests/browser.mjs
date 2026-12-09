@@ -1,0 +1,100 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright-core';
+
+const base = process.env.STILLWELL_TEST_URL ?? 'http://localhost:3000';
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH ?? '/usr/bin/chromium',
+  headless: true,
+  args: ['--no-sandbox'],
+});
+const errors = [];
+const context = await browser.newContext({ viewport: { width: 1440, height: 960 }, timezoneId: 'UTC' });
+const page = await context.newPage();
+page.on('pageerror', (error) => errors.push(error.message));
+const nav = (label) => page.getByRole('link', { name: label, exact: true });
+const progress = (label) => page.getByRole('progressbar', { name: label });
+
+try {
+  await page.clock.setFixedTime(new Date('2026-12-08T15:30:00Z'));
+  await page.goto(base, { waitUntil: 'networkidle' });
+  await page.getByRole('heading', { name: 'Today’s routine' }).waitFor();
+  assert.equal(await page.locator('#next-heading').textContent(), 'Sweet potato bites');
+  await page.screenshot({ path: '/tmp/stillwell-desktop.png' });
+
+  await page.getByRole('button', { name: 'Meals', exact: true }).click();
+  const breakfast = page.locator('#slot-food-0');
+  await breakfast.getByRole('button', { name: 'Log meal' }).dblclick();
+  await breakfast.getByRole('button', { name: 'All Good' }).click();
+  assert.equal(await progress('Calories').getAttribute('aria-valuenow'), '442');
+  assert.equal(await progress('Protein').getAttribute('aria-valuenow'), '25');
+  await page.getByRole('button', { name: 'View check-in history' }).click();
+  await page.locator('.history-item').getByText('All Good').waitFor();
+
+  await page.getByRole('switch', { name: 'Flare-up mode' }).click();
+  await page.getByText('Targets paused for today').waitFor();
+  await page.getByRole('heading', { name: 'Plain chicken & white rice' }).waitFor();
+  assert.equal(await progress('Calories').count(), 0);
+  await breakfast.getByRole('heading', { name: 'Peanut butter oats & eggs' }).waitFor();
+  await page.reload();
+  await page.getByText('Targets paused for today').waitFor();
+  await page.getByRole('switch', { name: 'Flare-up mode' }).click();
+  assert.equal(await progress('Calories').getAttribute('aria-valuenow'), '442');
+
+  await nav('Shake Menu').click();
+  const recipes = page.getByRole('button', { name: 'View recipe' });
+  assert.equal(await recipes.count(), 5);
+  for (let index = 0; index < 5; index += 1) {
+    await recipes.nth(index).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('heading', { name: 'Ingredients' }).waitFor();
+    assert.ok(await dialog.locator('.ingredients dd').count() >= 4);
+    assert.equal(await dialog.locator('.recipe-steps li').count(), 3);
+    await dialog.getByText('IBS prep tip').waitFor();
+    if (index === 2) {
+      await dialog.getByRole('button', { name: 'Use for today’s shake' }).click();
+      await dialog.getByRole('button', { name: 'Planned for today' }).waitFor();
+    }
+    await dialog.getByRole('button', { name: 'Close recipe' }).click();
+  }
+  await page.screenshot({ path: '/tmp/stillwell-recipes.png' });
+  await nav('Today’s Timeline').click();
+  await page.getByRole('heading', { name: 'Strawberry Chia shake', exact: true }).waitFor();
+
+  await nav('Do’s & Don’ts').click();
+  await page.getByRole('button', { name: 'Mark Eat slowly complete' }).click();
+  await page.getByText('1 of 6 checked today').waitFor();
+  await page.getByRole('button', { name: 'Done', exact: true }).click();
+  assert.equal(await page.locator('.habit-item').count(), 1);
+  await nav('Today’s Timeline').click();
+  assert.equal(await page.getByRole('button', { name: 'Mark Eat slowly incomplete' }).getAttribute('aria-pressed'), 'true');
+
+  await nav('Settings').click();
+  await page.getByLabel('Schedule a workout').uncheck();
+  await page.getByLabel('Daily calories (kcal)').fill('2500');
+  await page.getByRole('button', { name: 'Save preferences' }).click();
+  await page.getByText('Preferences saved.').waitFor();
+  await nav('Today’s Timeline').click();
+  assert.equal(await page.locator('#slot-workout').count(), 0);
+  assert.equal(await progress('Calories').getAttribute('aria-valuemax'), '2500');
+  assert.equal(await progress('Calories').getAttribute('aria-valuenow'), '442');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: '/tmp/stillwell-mobile.png' });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  const nutritionY = (await page.getByRole('heading', { name: 'Daily nutrition' }).boundingBox()).y;
+  const timelineY = (await page.getByRole('heading', { name: 'Your timeline' }).boundingBox()).y;
+  assert.ok(nutritionY < timelineY);
+  await nav('Settings').click();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
+  await page.clock.setFixedTime(new Date('2026-12-09T10:40:00Z'));
+  await page.reload();
+  await nav('Today’s Timeline').click();
+  assert.equal(await page.getByRole('switch', { name: 'Flare-up mode' }).getAttribute('aria-checked'), 'false');
+  assert.equal(await progress('Calories').getAttribute('aria-valuenow'), '0');
+
+  assert.deepEqual(errors, []);
+  console.log('Browser checks passed for all four tabs, tracking, persistence, rollover, and mobile layout.');
+} finally {
+  await browser.close();
+}
