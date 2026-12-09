@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { CalendarDays, CheckCheck, GlassWater, Leaf, Settings2 } from 'lucide-react';
+import { BookOpen, CalendarDays, CheckCheck, Leaf, Settings2 } from 'lucide-react';
 import type { Slot } from '../shared/schedule.ts';
 import { routineDate, scheduleForDate, shiftDate } from '../shared/schedule.ts';
 import type { ReminderProfile } from '../shared/reminders.ts';
 import { Dashboard, eventPresentation } from './Dashboard.tsx';
-import { HabitsView, SettingsView, ShakeMenu } from './Tabs.tsx';
+import { RecipeLibrary } from './RecipeLibrary.tsx';
+import { HabitsView, SettingsView } from './Tabs.tsx';
 import type { DayLog, FoodLog, Settings, State, Symptom } from './storage.ts';
 import { currentZone, defaultDay, defaultSettings, readState, savePush, saveSettings, updateDay, watchStorage } from './storage.ts';
 import { appleHomeScreenRequired, canPush, disablePush, enablePush, reminderSchedule, testPush, updatePush } from './push.ts';
@@ -15,14 +16,16 @@ import './styles.css';
 
 const tabs = [
   { id: 'timeline', label: 'Today’s Timeline', mobile: 'Timeline', icon: CalendarDays },
-  { id: 'shakes', label: 'Shake Menu', mobile: 'Shakes', icon: GlassWater },
+  { id: 'shakes', label: 'Recipes', mobile: 'Recipes', icon: BookOpen },
   { id: 'habits', label: 'Do’s & Don’ts', mobile: 'Habits', icon: CheckCheck },
   { id: 'settings', label: 'Settings', mobile: 'Settings', icon: Settings2 },
 ] as const;
 type Tab = typeof tabs[number]['id'];
+type View = Tab | 'saved-recipes';
 
-function currentTab(): Tab {
+function currentView(): View {
   const hash = location.hash.slice(1);
+  if (hash === 'saved-recipes') return hash;
   return tabs.find((tab) => tab.id === hash)?.id ?? 'timeline';
 }
 
@@ -72,7 +75,8 @@ function makeEntries(slots: Slot[], day: DayLog, duration: number) {
 }
 
 function App() {
-  const [tab, setTab] = useState<Tab>(currentTab);
+  const [view, setView] = useState<View>(currentView);
+  const tab = view === 'saved-recipes' ? 'shakes' : view;
   const [state, setState] = useState<State>({ settings: defaultSettings, days: {} });
   const [storageError, setStorageError] = useState(false);
   const [pushMessage, setPushMessage] = useState('');
@@ -115,11 +119,11 @@ function App() {
   useEffect(() => {
     void refresh();
     const unwatch = watchStorage(() => { void refresh(); });
-    const readTab = () => setTab(currentTab());
-    window.addEventListener('hashchange', readTab);
+    const readView = () => setView(currentView());
+    window.addEventListener('hashchange', readView);
     return () => {
       unwatch();
-      window.removeEventListener('hashchange', readTab);
+      window.removeEventListener('hashchange', readView);
     };
   }, []);
 
@@ -163,9 +167,9 @@ function App() {
     };
   }, [state.push?.token, state.push?.enabled, profileJson, pushBusy]);
 
-  function go(destination: Tab) {
-    if (tab === destination) return;
-    setTab(destination);
+  function go(destination: View) {
+    if (view === destination) return;
+    setView(destination);
     location.hash = destination;
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
@@ -269,8 +273,9 @@ function App() {
           days={state.days} streak={trackingStreak(date, state.days)} onLog={log} onUndo={undo} onSymptom={markSymptom} onCheck={check}
           onFlare={() => update((previous) => ({ ...previous, flare: !previous.flare, flareCheckIn: true }))}
           onRecipes={() => go('shakes')} onSettings={() => go('settings')} />}
-        {tab === 'shakes' && <ShakeMenu selected={day.recipe} dayFlare={day.flare} hasShake={slots.some((slot) => slot.kind === 'shake' && !day.foods[slot.id])}
-          onSelect={(recipe) => update((previous) => ({ ...previous, recipe }), 'Today’s shake updated')} />}
+        {tab === 'shakes' && <RecipeLibrary selected={day.recipe} dayFlare={day.flare} hasShake={slots.some((slot) => slot.kind === 'shake' && !day.foods[slot.id])}
+          saved={view === 'saved-recipes'} onSectionChange={(saved) => go(saved ? 'saved-recipes' : 'shakes')}
+          onSelectShake={(recipe) => update((previous) => ({ ...previous, recipe }), 'Today’s shake updated')} />}
         {tab === 'habits' && <HabitsView slots={slots} zone={settings.zone} day={day} onCheck={check} />}
         {tab === 'settings' && <SettingsView settings={settings} onSave={persist} onPush={() => void togglePush()} onTest={() => void sendTest()}
           push={{ enabled: Boolean(state.push?.enabled), supported: canPush(), install: appleHomeScreenRequired(), busy: pushBusy, message: pushMessage }} />}

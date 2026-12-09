@@ -1,78 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import {
-  ArrowRight, Bell, BellRing, Check, CircleCheck, Clock3, CookingPot, FlaskConical, Leaf,
-  Moon, Settings2, ShieldCheck, Sprout, Sun, Target, X,
+  Bell, BellRing, Check, CircleCheck, Clock3, FlaskConical,
+  Moon, Settings2, ShieldCheck, Sprout, Sun, Target,
 } from 'lucide-react';
-import { habits, recipes } from './content.ts';
-import type { Recipe } from './content.ts';
+import { habits } from './content.ts';
 import { clockLabel, validateSchedule } from '../shared/schedule.ts';
 import type { Slot } from '../shared/schedule.ts';
 import type { DayLog, Settings } from './storage.ts';
 
 export function SectionIntro({ title, children }: { title: string; children: ReactNode }) {
   return <header className="page-heading sub-heading"><div><h1>{title}</h1><p>{children}</p></div></header>;
-}
-
-export function ShakeMenu({ selected, dayFlare, hasShake, onSelect }: { selected: string; dayFlare: boolean; hasShake: boolean; onSelect: (id: string) => void }) {
-  const [open, setOpen] = useState<Recipe>();
-  const targetMessage = dayFlare ? 'Shake suggestions are paused in flare-up mode.'
-    : hasShake ? '' : 'There’s no available shake slot in today’s timeline.';
-
-  return <>
-    <SectionIntro title="Shake menu">Calorie-dense shakes with measured portions, simple prep, and room for your tolerance.</SectionIntro>
-    <div className="recipe-grid">
-      {recipes.map((recipe) => <article className="panel recipe-card" key={recipe.id}>
-        <div className="recipe-photo"><img src={recipe.image} alt={`${recipe.name} smoothie in a glass`} loading="lazy" />
-          <span className="photo-time"><Clock3 size={13} /> {recipe.minutes} min</span>
-          {recipe.id === selected && hasShake && !dayFlare && <span className="photo-time photo-planned"><Check size={13} /> Planned today</span>}
-        </div>
-        <div className="recipe-body">
-          <h2>{recipe.name}</h2>
-          <p>{recipe.note}</p>
-          <div className="recipe-stats"><span>{recipe.nutrition.calories} kcal</span><span>{recipe.nutrition.protein} g protein</span>
-            <span>{recipe.nutrition.carbs} g carbs</span><span>{recipe.nutrition.fat} g fat</span>
-          </div>
-          <button type="button" className="text-button" onClick={() => setOpen(recipe)}>View recipe <ArrowRight size={15} /></button>
-        </div>
-      </article>)}
-    </div>
-    <p className="source-note">Nutrition is estimated per serving. Product ingredients and tolerance vary. <a href="https://www.monashfodmap.com/ibs-central/i-have-ibs/get-the-app/" target="_blank" rel="noreferrer">Monash FODMAP</a> · <a href="https://fdc.nal.usda.gov/" target="_blank" rel="noreferrer">USDA FoodData Central</a></p>
-    {open && <RecipeDialog recipe={open} selected={selected} unavailable={targetMessage} onClose={() => setOpen(undefined)} onSelect={onSelect} />}
-  </>;
-}
-
-function RecipeDialog({ recipe, selected, unavailable, onClose, onSelect }: { recipe: Recipe; selected: string; unavailable: string; onClose: () => void; onSelect: (id: string) => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    ref.current?.showModal();
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = previous; };
-  }, []);
-
-  return <dialog ref={ref} className="recipe-dialog" aria-labelledby="recipe-title" onClose={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <div className="dialog-inner">
-      <div className="dialog-photo"><img src={recipe.image} alt="" /><button type="button" className="dialog-close icon-button" aria-label="Close recipe" onClick={onClose}><X size={20} /></button></div>
-      <div className="dialog-body">
-        <div className="eyebrow date-label"><Clock3 size={14} /> {recipe.minutes} minutes <span>·</span> 1 serving</div>
-        <h2 id="recipe-title">{recipe.name}</h2>
-        <div className="dialog-macros">
-          {([[recipe.nutrition.calories, 'kcal'], [recipe.nutrition.protein + ' g', 'protein'], [recipe.nutrition.carbs + ' g', 'carbs'], [recipe.nutrition.fat + ' g', 'fat']] as const)
-            .map(([value, label]) => <div key={label}><strong>{value}</strong><small>{label}</small></div>)}
-        </div>
-        <h3>Ingredients</h3>
-        <dl className="ingredients">{recipe.ingredients.map((ingredient) => <div key={ingredient.label}><dt>{ingredient.label}</dt><dd>{ingredient.amount} {ingredient.unit}</dd></div>)}</dl>
-        <h3>Preparation</h3>
-        <ol className="recipe-steps">{recipe.steps.map((step) => <li key={step}>{step}</li>)}</ol>
-        <div className="prep-tip"><Leaf size={18} /><div><strong>IBS prep tip</strong><p>{recipe.tip}</p></div></div>
-        {unavailable && <p className="source-note">{unavailable}</p>}
-        <button className="primary-button" disabled={Boolean(unavailable) || selected === recipe.id} type="button" onClick={() => onSelect(recipe.id)}>
-          {selected === recipe.id && !unavailable ? <><Check size={17} /> Planned for today</> : <>Use for today’s shake <ArrowRight size={17} /></>}
-        </button>
-      </div>
-    </div>
-  </dialog>;
 }
 
 export function HabitsView({ slots, zone, day, onCheck }: { slots: Slot[]; zone: string; day: DayLog; onCheck: (id: string) => void }) {

@@ -40,7 +40,7 @@ try {
   await page.getByRole('switch', { name: 'Flare-up mode' }).click();
   assert.equal(await progress('Calories').getAttribute('aria-valuenow'), '442');
 
-  await nav('Shake Menu').click();
+  await nav('Recipes').click();
   const recipes = page.getByRole('button', { name: 'View recipe' });
   assert.equal(await recipes.count(), 5);
   for (let index = 0; index < 5; index += 1) {
@@ -57,6 +57,29 @@ try {
     await dialog.getByRole('button', { name: 'Close recipe' }).click();
   }
   await page.screenshot({ path: '/tmp/stillwell-recipes.png' });
+
+  await page.getByRole('button', { name: 'Saved recipes', exact: true }).click();
+  assert.equal(await page.locator('.saved-recipe-card').count(), 15);
+  await page.getByRole('button', { name: 'View Mughlai Chicken Handi', exact: true }).click();
+  let savedDialog = page.getByRole('dialog', { name: 'Mughlai Chicken Handi' });
+  await savedDialog.getByText('From @chef_nehalkarkera', { exact: true }).waitFor();
+  assert.equal(await savedDialog.locator('ol li').count(), 8);
+  await savedDialog.getByText('150 ml water', { exact: true }).waitFor();
+  await page.keyboard.press('Escape');
+  await savedDialog.waitFor({ state: 'hidden' });
+  await page.getByRole('button', { name: 'Shakes', exact: true }).click();
+  assert.equal(await page.locator('.saved-recipe-card').count(), 2);
+  await page.getByRole('button', { name: 'View High-Calorie Shake', exact: true }).click();
+  savedDialog = page.getByRole('dialog', { name: 'High-Calorie Shake' });
+  await savedDialog.getByText('1,700', { exact: true }).waitFor();
+  await savedDialog.getByText('49.7 g', { exact: true }).waitFor();
+  await savedDialog.getByText(/200 g whole grain oats/).waitFor();
+  await savedDialog.getByRole('button', { name: 'Close recipe' }).click();
+  await page.reload();
+  await page.getByRole('heading', { name: 'Saved recipes', exact: true }).waitFor();
+  assert.equal(await page.locator('.saved-recipe-card').count(), 15);
+  await page.screenshot({ path: '/tmp/stillwell-saved-recipes.png' });
+
   await nav('Today’s Timeline').click();
   await page.getByRole('heading', { name: 'Strawberry Chia shake', exact: true }).waitFor();
 
@@ -84,6 +107,12 @@ try {
   const nutritionY = (await page.getByRole('heading', { name: 'Daily nutrition' }).boundingBox()).y;
   const timelineY = (await page.getByRole('heading', { name: 'Your timeline' }).boundingBox()).y;
   assert.ok(nutritionY < timelineY);
+  await nav('Recipes').click();
+  await page.getByRole('button', { name: 'Saved recipes', exact: true }).click();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.getByRole('button', { name: 'View Crispy Potato Bread Bites', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Crispy Potato Bread Bites' }).getByText('1 tbsp table salt', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Close recipe' }).click();
   await nav('Settings').click();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 
