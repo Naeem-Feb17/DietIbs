@@ -113,6 +113,19 @@ try {
   await page.getByRole('button', { name: 'View Crispy Potato Bread Bites', exact: true }).click();
   await page.getByRole('dialog', { name: 'Crispy Potato Bread Bites' }).getByText('1 tbsp table salt', { exact: true }).waitFor();
   await page.getByRole('button', { name: 'Close recipe' }).click();
+  await nav('Skin care').click();
+  await page.getByRole('heading', { name: 'Skin care', exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'Morning routine' }).waitFor();
+  await page.getByRole('heading', { name: 'Night routine' }).waitFor();
+  await page.getByText(/Reapply every two hours outdoors/).waitFor();
+  assert.equal(await nav('Skin care').getAttribute('aria-current'), 'page');
+  for (const width of [320, 721, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `Skin care layout overflows at ${width}px`);
+  }
+  await page.reload();
+  await page.getByRole('heading', { name: 'What to expect' }).waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
   await nav('Settings').click();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 
@@ -123,7 +136,7 @@ try {
   assert.equal(await progress('Calories').getAttribute('aria-valuenow'), '0');
 
   assert.deepEqual(errors, []);
-  console.log('Browser checks passed for all four tabs, tracking, persistence, rollover, and mobile layout.');
+  console.log('Browser checks passed for all five tabs, tracking, persistence, rollover, and mobile layout.');
 } finally {
   await browser.close();
 }

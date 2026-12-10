@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BookOpen, CalendarDays, CheckCheck, Leaf, Settings2 } from 'lucide-react';
+import { BookOpen, CalendarDays, CheckCheck, Leaf, Settings2, Sun } from 'lucide-react';
 import type { Slot } from '../shared/schedule.ts';
 import { routineDate, scheduleForDate, shiftDate } from '../shared/schedule.ts';
 import type { ReminderProfile } from '../shared/reminders.ts';
 import { Dashboard, eventPresentation } from './Dashboard.tsx';
 import { RecipeLibrary } from './RecipeLibrary.tsx';
+import { SkinCare } from './SkinCare.tsx';
 import { HabitsView, SettingsView } from './Tabs.tsx';
 import type { DayLog, FoodLog, Settings, State, Symptom } from './storage.ts';
 import { currentZone, defaultDay, defaultSettings, readState, savePush, saveSettings, updateDay, watchStorage } from './storage.ts';
@@ -18,6 +19,7 @@ const tabs = [
   { id: 'timeline', label: 'Today’s Timeline', mobile: 'Timeline', icon: CalendarDays },
   { id: 'shakes', label: 'Recipes', mobile: 'Recipes', icon: BookOpen },
   { id: 'habits', label: 'Do’s & Don’ts', mobile: 'Habits', icon: CheckCheck },
+  { id: 'skin-care', label: 'Skin care', mobile: 'Skin care', icon: Sun },
   { id: 'settings', label: 'Settings', mobile: 'Settings', icon: Settings2 },
 ] as const;
 type Tab = typeof tabs[number]['id'];
@@ -277,6 +279,7 @@ function App() {
           saved={view === 'saved-recipes'} onSectionChange={(saved) => go(saved ? 'saved-recipes' : 'shakes')}
           onSelectShake={(recipe) => update((previous) => ({ ...previous, recipe }), 'Today’s shake updated')} />}
         {tab === 'habits' && <HabitsView slots={slots} zone={settings.zone} day={day} onCheck={check} />}
+        {tab === 'skin-care' && <SkinCare />}
         {tab === 'settings' && <SettingsView settings={settings} onSave={persist} onPush={() => void togglePush()} onTest={() => void sendTest()}
           push={{ enabled: Boolean(state.push?.enabled), supported: canPush(), install: appleHomeScreenRequired(), busy: pushBusy, message: pushMessage }} />}
       </main>
