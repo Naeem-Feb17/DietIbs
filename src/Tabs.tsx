@@ -57,7 +57,7 @@ export function HabitsView({ slots, zone, day, onCheck }: { slots: Slot[]; zone:
 type SettingsProps = {
   settings: Settings;
   onSave: (value: Settings) => Promise<void>;
-  push: { enabled: boolean; supported: boolean; install: boolean; busy: boolean; message: string };
+  push?: { enabled: boolean; supported: boolean; install: boolean; busy: boolean; message: string };
   onPush: () => void;
   onTest: () => void;
 };
@@ -123,7 +123,7 @@ export function SettingsView({ settings, onSave, push, onPush, onTest }: Setting
         <div className="settings-actions"><button className="primary-button" type="submit" disabled={!dirty || saving}>{saving ? 'Saving…' : 'Save preferences'}</button><span role="status" className={invalid ? 'error-text' : ''}>{feedback}</span></div>
       </form>
       <aside className="settings-side">
-        <section className="panel settings-card">
+        {push ? <section className="panel settings-card">
           <header className="aside-heading"><span className="icon-tile icon-sage"><Bell size={19} /></span><h2>Device reminders</h2></header>
           <p className="setting-note">Get a notification when something is due, even with the app closed, while the Stillwell server is running.</p>
           {push.install && <p className="setting-note">On iPhone or iPad, open Stillwell from an icon added with Safari’s Share → Add to Home Screen.</p>}
@@ -133,10 +133,15 @@ export function SettingsView({ settings, onSave, push, onPush, onTest }: Setting
           </button>
           {push.enabled && <button type="button" className="text-button push-test" disabled={push.busy} onClick={onTest}><FlaskConical size={15} /> Send test notification</button>}
           <p role="status" className="setting-note push-status">{push.message}</p>
-        </section>
+        </section> : <section className="panel settings-card">
+          <header className="aside-heading"><span className="icon-tile icon-sage"><Bell size={19} /></span><h2>Timeline reminders</h2></header>
+          <p className="setting-note">Check Next up on <a href="#timeline">today’s timeline</a> for your next meal or habit. Background notifications require the server version of Stillwell.</p>
+        </section>}
         <section className="panel settings-card privacy-card">
           <header className="aside-heading"><span className="icon-tile icon-amber"><ShieldCheck size={19} /></span><h2>Your data</h2></header>
-          <p className="setting-note">Food logs and gut check-ins stay in this browser. Device reminders use your schedule and completed reminder slots.</p>
+          <p className="setting-note">{push
+            ? 'Food logs and gut check-ins stay in this browser. Device reminders use your schedule and completed reminder slots.'
+            : 'Your logs and settings stay on this device. They don’t sync between the app and your browser.'}</p>
         </section>
       </aside>
     </div>

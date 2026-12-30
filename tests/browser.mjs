@@ -14,6 +14,13 @@ const errors = [];
 const context = await browser.newContext({ viewport: { width: 1440, height: 960 }, timezoneId: 'UTC' });
 const page = await context.newPage();
 page.on('pageerror', (error) => errors.push(error.message));
+const staticBuild = process.env.STILLWELL_STATIC === '1';
+if (staticBuild) page.on('request', (request) => {
+  const url = new URL(request.url());
+  if (url.origin !== new URL(base).origin || url.pathname.startsWith('/api/')) {
+    errors.push(`Unexpected request in the standalone build: ${url}`);
+  }
+});
 const nav = (label) => page.getByRole('link', { name: label, exact: true });
 const progress = (label) => page.getByRole('progressbar', { name: label });
 
@@ -167,6 +174,12 @@ try {
   assert.equal(await page.getByRole('button', { name: 'Mark Eat slowly incomplete' }).getAttribute('aria-pressed'), 'true');
 
   await nav('Settings').click();
+  if (staticBuild) {
+    await page.getByRole('heading', { name: 'Timeline reminders' }).waitFor();
+    assert.equal(await page.getByRole('button', { name: 'Enable device reminders' }).count(), 0);
+  } else {
+    await page.getByRole('heading', { name: 'Device reminders' }).waitFor();
+  }
   await page.getByLabel('Schedule a workout').uncheck();
   await page.getByLabel('Daily calories (kcal)').fill('2500');
   await page.getByRole('button', { name: 'Save preferences' }).click();

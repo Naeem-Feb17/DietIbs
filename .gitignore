@@ -1,5 +1,12 @@
 node_modules/
 dist/
+dist-static/
+.vercel/
+android/build/
+*.apk
+*.jks
+*.p12
+*.keystore
 .stillwell/
 .env
 generated_images/

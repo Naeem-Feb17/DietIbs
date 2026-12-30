@@ -26,6 +26,39 @@ Stillwell helps people with irritable bowel syndrome (IBS) plan meals for gradua
 
 The screenshots use sample data. Nutrition values are estimates, and some saved recipes contain common IBS triggers. Choose ingredients and portions you tolerate.
 
+## Choose a version
+
+| Version | How to use it | Reminders |
+| --- | --- | --- |
+| PC or mobile browser | Deploy the static site to Vercel and open its HTTPS address | In the timeline |
+| Android 8.0 or later | Install the signed APK with an up-to-date Android System WebView | In the timeline |
+| Self-hosted Node server | Run the app with persistent storage and HTTPS | Timeline and optional Web Push |
+
+All three versions include the recipes, meal logs, check-ins, and guides. History stays in the browser or Android app where you enter it. Changing the website address, clearing app data, or uninstalling the APK can leave you without access to earlier logs.
+
+### Deploy to Vercel
+
+1. Sign in to [Vercel](https://vercel.com/new) and import the existing `Naeem-Feb17/DietIbs` GitHub repository.
+2. Keep the root directory at the repository root, use Node.js 24.x, and choose **Deploy**. [vercel.json](vercel.json) selects Vite, runs `npm run build:static`, and publishes `dist-static`.
+3. Open the production URL. With the GitHub integration enabled, pushes to the production branch (`main`) trigger new deployments.
+
+The static build needs no secrets. Netlify and Cloudflare Pages can also serve it with the same build command and output directory. For a local preview after `npm ci`, run `npm run build:static` and then `npx vite preview --outDir dist-static`.
+
+### Build the Android APK
+
+The Android app bundles the static build, including all recipe images and fonts. The core app works offline. Shopping and reference links open in the system browser and need a connection.
+
+On Linux, install Node.js 24+, Bash, zip, a JDK (17 or 21), Android SDK Platform 36, and Android SDK Build Tools 36.0.0. Set `ANDROID_HOME` to the Android SDK directory. From the repository root, run
+
+```sh
+npm ci
+npm run build:apk
+```
+
+Transfer `android/build/Stillwell.apk` to your phone and tap the file to install it. If Android asks, allow installation only from the trusted app you used to open the APK. You can revoke that permission afterward.
+
+The first build creates a signing key and a password file under `~/.local/share/stillwell/signing`. Set `STILLWELL_SIGNING_DIR` to use another private directory outside the repository. Back up both files securely. For in-place updates, reuse the signing identity, increase `android:versionCode` in [AndroidManifest.xml](android/AndroidManifest.xml), and rebuild. A web deployment does not update an installed APK.
+
 ## Run locally
 
 Use **Node.js 24 or newer** and npm. Install dependencies, build the app, and start the server from the repository root.
@@ -42,7 +75,7 @@ Open [http://localhost:3000](http://localhost:3000). For development, run `npm r
 
 Stillwell stores meal logs, gut check-ins, nutrition targets, and preferences in the browser’s IndexedDB. Clearing site data removes local history. Use the same browser and site address to keep access to it.
 
-To receive reminders, open **Settings → Enable device reminders**, allow notifications, then choose **Send test notification**. On iPhone or iPad, first use Safari’s **Share → Add to Home Screen** and launch Stillwell from the new icon. Browser and operating system settings control notification delivery.
+On the Node version, open **Settings → Enable device reminders**, allow notifications, then choose **Send test notification**. On iPhone or iPad, first use Safari’s **Share → Add to Home Screen** and launch Stillwell from the new icon. Browser and operating system settings control notification delivery.
 
 With reminders enabled, the server stores the push subscription, schedule, time zone, completed reminder slots, and delivery records in SQLite. Notification text is generic. Open the app after changing time zones to sync the schedule.
 
@@ -62,3 +95,5 @@ Keep the Node server running behind HTTPS with outbound HTTPS access to browser 
 Run `npm test` for scheduling, reminder, and push delivery checks.
 
 With the app running and Chromium installed, run `npm run test:browser` in a second terminal. It checks the desktop and mobile layouts, recipe images, logging, persistence, and a simulated push notification. Set `STILLWELL_TEST_URL` to change the default address of `http://localhost:3000` or `CHROMIUM_PATH` to change the default executable at `/usr/bin/chromium`.
+
+To check the static build separately, run `STILLWELL_STATIC=1 STILLWELL_TEST_URL=http://localhost:4173 node tests/browser.mjs` against the local Vite preview. Adjust the port if needed.

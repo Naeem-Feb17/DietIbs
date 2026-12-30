@@ -1,0 +1,9 @@
+.stillwell/
+android/
+dist/
+dist-static/
+docs/
+*.apk
+*.p12
+*.jks
+*.keystore

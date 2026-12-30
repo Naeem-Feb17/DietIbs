@@ -17,6 +17,8 @@ import '@fontsource-variable/dm-sans';
 import '@fontsource/dm-serif-display/400.css';
 import './styles.css';
 
+const hasReminderServer = import.meta.env.MODE !== 'static';
+
 const tabs = [
   { id: 'timeline', label: 'Today’s Timeline', mobile: 'Timeline', icon: CalendarDays },
   { id: 'shakes', label: 'Recipes', mobile: 'Recipes', icon: BookOpen },
@@ -164,7 +166,7 @@ function App() {
 
   useEffect(() => {
     const saved = state.push;
-    if (!saved || pushBusy) return;
+    if (!hasReminderServer || !saved || pushBusy) return;
     const signature = saved.token + profileJson;
     let active = true;
     function queueSync() {
@@ -316,7 +318,7 @@ function App() {
           {view === 'grooming' ? <GroomingGuide /> : <SkinCare />}
         </>}
         {tab === 'settings' && <SettingsView settings={settings} onSave={persist} onPush={() => void togglePush()} onTest={() => void sendTest()}
-          push={{ enabled: Boolean(state.push?.enabled), supported: canPush(), install: appleHomeScreenRequired(), busy: pushBusy, message: pushMessage }} />}
+          push={hasReminderServer ? { enabled: Boolean(state.push?.enabled), supported: canPush(), install: appleHomeScreenRequired(), busy: pushBusy, message: pushMessage } : undefined} />}
       </main>
       {toast && <div className="toast" role="status"><CheckCheck size={18} /> {toast}</div>}
     </>
