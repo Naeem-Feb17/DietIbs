@@ -293,7 +293,7 @@ p, h1, h2, h3, dl, dd { margin: 0; }
 .empty-timeline { padding: 18px; color: var(--muted); font-size: 14px; }
 
 .recipe-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 19px; }
-.section-navigation { margin-bottom: 16px; }
+.section-navigation { margin-bottom: 16px; max-width: 100%; flex-wrap: wrap; }
 .saved-recipes-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; margin-bottom: 16px; }
 .saved-recipes-note { display: flex; align-items: flex-start; gap: 6px; color: var(--muted); font-size: 12px; line-height: 1.45; }
 .saved-recipes-note svg { color: var(--forest); margin-top: 1px; }
@@ -389,6 +389,12 @@ p, h1, h2, h3, dl, dd { margin: 0; }
 .guide-times h3 { font-size: 14px; margin-bottom: 3px; }
 .guide-time { color: var(--forest); font-size: 12px; font-weight: 730; padding-top: 2px; }
 .guide-callout { background: #fbf7ef; margin-bottom: 16px; }
+.original-notes { max-width: 850px; }
+.original-notes aside p { margin: 0; }
+.original-note { margin-bottom: 10px; }
+.original-note summary { cursor: pointer; padding: 15px 18px; font-weight: 720; }
+.original-note summary::marker { color: var(--forest); }
+.original-note-text { padding: 14px 0 6px; margin: 0 18px 15px; border-top: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 14px; line-height: 1.6; }
 
 @media (max-width: 920px) {
   .dashboard-grid, .settings-grid { grid-template-columns: minmax(0, 1fr) 274px; gap: 17px; }

@@ -28,6 +28,7 @@ export function MovementGuide() {
         <p>On a training day, a tolerated snack such as peanut butter toast can help if you’re hungry beforehand. Have your next regular meal or a small shake afterward when you’re ready to eat.</p>
       </section>
     </div>
+    <p className="source-note"><a href="#original-notes">Read the original home and gym workout plans</a></p>
   </>;
 }
 
@@ -60,5 +61,6 @@ export function GroomingGuide() {
         <p>Keep your jaw relaxed. If chewing hard gum causes discomfort, stop. Ask a dentist about ongoing jaw pain or locking, or a clinician if you regularly struggle to breathe through your nose.</p>
       </section>
     </div>
+    <p className="source-note"><a href="#original-notes">Read the original grooming and product notes</a></p>
   </>;
 }

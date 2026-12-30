@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
+import { originalNotes } from '../src/originalNotes.ts';
 
 const base = process.env.STILLWELL_TEST_URL ?? 'http://localhost:3000';
 const browser = await chromium.launch({
@@ -101,6 +102,16 @@ try {
   await page.getByRole('heading', { name: 'When walking brings on leg pain' }).waitFor();
   await page.reload();
   await page.getByRole('heading', { name: 'Strength after assessment' }).waitFor();
+  await page.getByRole('link', { name: 'Read the original home and gym workout plans' }).click();
+  await page.getByRole('heading', { name: 'Original notes', exact: true }).waitFor();
+  assert.deepEqual(await page.locator('.original-note-text').allTextContents(), originalNotes.map(({ text }) => text));
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.getByText('Body, hair, skin, jawline, and testosterone', { exact: true }).click();
+  await page.getByText(/Consider trying ashwagandha/).waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.reload();
+  await page.getByRole('heading', { name: 'Original notes', exact: true }).waitFor();
+  await page.setViewportSize({ width: 1440, height: 960 });
   await nav('Today’s Timeline').click();
   assert.equal(await page.getByRole('button', { name: 'Mark Eat slowly incomplete' }).getAttribute('aria-pressed'), 'true');
 

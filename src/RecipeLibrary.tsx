@@ -32,6 +32,7 @@ export function RecipeLibrary({ section, onSectionChange, ...shakeProps }: Libra
     {section === 'saved-recipes' && <SavedRecipes />}
     {section === 'groceries' && <GroceryList />}
     {section === 'shakes' && <ShakeMenu {...shakeProps} />}
+    {section !== 'shakes' && <p className="source-note"><a href="#original-notes">Read the original recipes, grocery list, and supplement notes</a></p>}
   </>;
 }
 
