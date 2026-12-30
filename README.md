@@ -1,10 +1,34 @@
 # Stillwell
 
-Stillwell creates a daily IBS-oriented routine around meals, workouts, hydration, and habits. The sample day opens with editable timings and nutrition targets, five shake recipes, meal and symptom logging, and a flare-up mode.
+Stillwell helps people with irritable bowel syndrome (IBS) plan meals for gradual weight gain. It schedules food and water breaks around sleep and workouts, tracks calories and protein, and lets you record how you felt after eating.
 
-## Run the app
+![Desktop timeline with three logged meals, nutrition progress, a gut check-in, and a pre-workout snack due in 15 minutes](docs/screenshots/timeline.png)
 
-Requires Node.js 24 or newer.
+## Plan your day
+
+1. **Set your routine.** In **Settings**, choose wake-up time, bedtime, and nutrition targets. Add a workout time and duration if you plan to train.
+2. **Follow the timeline.** The sample schedule starts breakfast 30 minutes after waking and spaces regular meals and shakes 3 hours 15 minutes apart. When there’s room, Stillwell adds a snack 75 minutes before training. Otherwise, it looks for a recovery meal after the workout.
+3. **Check in after eating.** Choose **Log meal** or **Log shake**, then **All Good**, **Bloating**, or **Cramps**. Filter your check-in history by meal to compare days and workout timing.
+4. **Adjust for a flare.** Turn on **Flare-up mode** for gentler suggestions and a pause on nutrition targets. Logged meals stay in place, the day counts toward your streak, and usual targets return on the next routine day.
+
+## Recipes and guides
+
+<p align="center">
+  <a href="docs/screenshots/recipes.png"><img src="docs/screenshots/recipes.png" width="32%" alt="Saved recipes on mobile with filters for meals, shakes, and snacks"></a>
+  <a href="docs/screenshots/shake.png"><img src="docs/screenshots/shake.png" width="32%" alt="Strawberry Chia shake with measured ingredients, nutrition, steps, and an IBS prep tip"></a>
+  <a href="docs/screenshots/flare.png"><img src="docs/screenshots/flare.png" width="32%" alt="Flare-up mode with a gentle snack scheduled and daily targets paused"></a>
+</p>
+
+- **Shake menu** offers five shakes with measured portions, estimated nutrition, and preparation tips. Pick one for today’s shake slot when available.
+- **Saved recipes** includes 21 more meals, snacks, and shakes. Tap a picture to open the recipe. The grocery list and food references include shopping links, a sample meal plan, and estimated costs.
+- **Do’s & Don’ts** combines a daily habit checklist with meal, sleep, and movement guides.
+- **Skin care** covers morning and evening routines, budget alternatives, and grooming.
+
+The screenshots use sample data. Nutrition values are estimates, and some saved recipes contain common IBS triggers. Choose ingredients and portions you tolerate.
+
+## Run locally
+
+Use **Node.js 24 or newer** and npm. Install dependencies, build the app, and start the server from the repository root.
 
 ```sh
 npm ci
@@ -12,21 +36,29 @@ npm run build
 npm start
 ```
 
-The server listens on port 3000 and serves the client and the notification API from the same origin. Use `npm run dev` for development.
+Open [http://localhost:3000](http://localhost:3000). For development, run `npm run dev` after installing dependencies. Express serves the React client and the notification API on the same port. Vite handles development and production builds.
 
-## Device push
+## Data and device reminders
 
-In Settings, choose **Enable device reminders**, then send a test notification. On iPhone and iPad, use Safari’s **Add to Home Screen** and open Stillwell from the installed icon. Browser and OS notification settings control whether alerts are displayed.
+Stillwell stores meal logs, gut check-ins, nutrition targets, and preferences in the browser’s IndexedDB. Clearing site data removes local history. Use the same browser and site address to keep access to it.
 
-For a persistent installation, run the Node server continuously behind HTTPS. Set `STILLWELL_ORIGIN` to the public origin without a trailing slash, and set `STILLWELL_VAPID_SUBJECT` to an operator contact using an HTTPS URL or a mailto address. Mount writable persistent storage at `STILLWELL_DATA_DIR` (defaults to `.stillwell`). The push database retains VAPID keys across restarts. Keep one scheduler process per database and your provider's outbound HTTPS access to browser push services enabled. The client uses the browser’s time zone, which syncs when the app is open.
+To receive reminders, open **Settings → Enable device reminders**, allow notifications, then choose **Send test notification**. On iPhone or iPad, first use Safari’s **Share → Add to Home Screen** and launch Stillwell from the new icon. Browser and operating system settings control notification delivery.
 
-IndexedDB holds food, nutrition, and symptom data on the device. The server stores opt-in subscriptions, routine timings, completed reminder slots, and delivery records. Notification text is generic. Maintain the same public origin to keep existing browser storage and push subscriptions.
+With reminders enabled, the server stores the push subscription, schedule, time zone, completed reminder slots, and delivery records in SQLite. Notification text is generic. Open the app after changing time zones to sync the schedule.
 
-## Checks
+### Hosting reminders
 
-```sh
-npm test
-npm run test:browser
-```
+Keep the Node server running behind HTTPS with outbound HTTPS access to browser push services. Run one scheduler process per database. Stillwell generates its VAPID keys on first use and keeps them in the database.
 
-The browser checks target `http://localhost:3000`. Override that with `STILLWELL_TEST_URL`, and set `CHROMIUM_PATH` if Chromium is installed elsewhere.
+| Environment variable | Purpose |
+| --- | --- |
+| `STILLWELL_ORIGIN` | Public HTTPS origin without a trailing slash |
+| `STILLWELL_VAPID_SUBJECT` | Operator contact as a `mailto:` address or HTTPS URL |
+| `STILLWELL_DATA_DIR` | Writable, persistent directory for `push.sqlite` and its keys. Defaults to `.stillwell` |
+| `HOST` and `PORT` | Listen address and port. Defaults are `0.0.0.0` and `3000` |
+
+## Tests
+
+Run `npm test` for scheduling, reminder, and push delivery checks.
+
+With the app running and Chromium installed, run `npm run test:browser` in a second terminal. It checks the desktop and mobile layouts, recipe images, logging, persistence, and a simulated push notification. Set `STILLWELL_TEST_URL` to change the default address of `http://localhost:3000` or `CHROMIUM_PATH` to change the default executable at `/usr/bin/chromium`.
