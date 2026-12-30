@@ -3,6 +3,7 @@ type IngredientGroup = { name?: string; items: string[] };
 export type SavedRecipe = {
   id: string;
   name: string;
+  imageAlt: string;
   creator?: string;
   category: 'Meal' | 'Shake' | 'Snack';
   timing?: string;
@@ -16,9 +17,11 @@ export type SavedRecipe = {
 export const dandyShake: SavedRecipe = {
   id: 'dandy-shake',
   name: 'The Dandy Shake',
+  imageAlt: 'Frothy chocolate oat shake dusted with cocoa in a tapered glass',
   category: 'Shake',
   timing: 'Breakfast or dinner',
-  ingredients: [{ items: ['60 g oats', '1 banana', '300 ml milk', '2 tbsp peanut butter (64 g as listed in the source)', '10 g cocoa powder', '2 tbsp honey'] }],
+  ingredients: [{ items: ['60 g oats', '1 banana', '300 ml milk', '2 tbsp peanut butter (reported weight 64 g)', '10 g cocoa powder', '2 tbsp honey'] }],
+  note: 'Two tablespoons of peanut butter may weigh less than 64 g. Check the serving weight on your jar when tracking calories.',
   method: ['Blend the ingredients until smooth.'],
   macros: { calories: 1012, carbs: 119, fat: 48, protein: 35 },
 };
@@ -26,6 +29,7 @@ export const dandyShake: SavedRecipe = {
 export const paneerBurji: SavedRecipe = {
   id: 'paneer-burji-rotis',
   name: 'Paneer Burji + 2 Rotis',
+  imageAlt: 'Golden crumbled paneer with two folded rotis',
   category: 'Meal',
   timing: 'Lunch',
   ingredients: [
@@ -40,6 +44,7 @@ export const savedRecipes: SavedRecipe[] = [
   {
     id: 'mughlai-chicken-handi',
     name: 'Mughlai Chicken Handi',
+    imageAlt: 'Chicken in a creamy orange curry with coriander and green chilli in a copper handi',
     creator: 'chef_nehalkarkera',
     category: 'Meal',
     ingredients: [
@@ -73,6 +78,7 @@ export const savedRecipes: SavedRecipe[] = [
   {
     id: 'high-calorie-shake',
     name: 'High-Calorie Shake',
+    imageAlt: 'Oat and date shake topped with almonds and a drizzle of honey',
     creator: 'sumit_lift',
     category: 'Shake',
     ingredients: [{ items: [
@@ -86,11 +92,12 @@ export const savedRecipes: SavedRecipe[] = [
       '2 spoonfuls peanut butter — 120 kcal, 22 g fat, 6 g protein',
     ] }],
     macros: { calories: 1700, carbs: 255, fat: 60, protein: 49.7 },
-    note: 'The reported totals and ingredient estimates differ. Both are shown as provided.',
+    note: 'The reported totals differ from the ingredient estimates. Check package labels when tracking your portion.',
   },
   {
     id: 'egg-white-power',
     name: 'Egg White Power',
+    imageAlt: 'Softly scrambled egg whites sprinkled with black pepper',
     creator: 'self_seld',
     category: 'Meal',
     timing: 'Breakfast',
@@ -100,6 +107,7 @@ export const savedRecipes: SavedRecipe[] = [
   {
     id: 'paneer-sandwich-delight',
     name: 'Paneer Sandwich Delight',
+    imageAlt: 'Wholegrain sandwich halves layered with paneer, tomato, cucumber, lettuce and green chutney',
     creator: 'self_seld',
     category: 'Meal',
     timing: 'Mid-morning',
@@ -108,6 +116,7 @@ export const savedRecipes: SavedRecipe[] = [
   {
     id: 'nuts-and-seeds-crunch',
     name: 'Nuts & Seeds Crunch',
+    imageAlt: 'A wooden bowl of almonds, walnuts, cashews and mixed seeds',
     creator: 'self_seld',
     category: 'Snack',
     timing: 'Snack time',
@@ -116,6 +125,7 @@ export const savedRecipes: SavedRecipe[] = [
   {
     id: 'oats-and-protein-power',
     name: 'Post-Workout Oats & Protein',
+    imageAlt: 'Oatmeal topped with a fan of banana slices and peanut butter',
     creator: 'self_seld',
     category: 'Meal',
     timing: 'Post-workout',
@@ -124,6 +134,7 @@ export const savedRecipes: SavedRecipe[] = [
   {
     id: 'rice-porridge',
     name: 'Rice Porridge',
+    imageAlt: 'Creamy rice porridge topped with slivered nuts and crumbled jaggery',
     creator: 'self_seld',
     category: 'Meal',
     timing: 'Dinner',
@@ -132,6 +143,7 @@ export const savedRecipes: SavedRecipe[] = [
   {
     id: 'bulking-shake',
     name: 'Bulking Shake',
+    imageAlt: 'Pale banana shake sprinkled with rolled oats in a faceted glass',
     creator: '_harshprataps',
     category: 'Shake',
     ingredients: [{ items: ['300 ml milk', '2 bananas', '50 g oats', '1 tbsp peanut butter'] }],
@@ -141,6 +153,7 @@ export const savedRecipes: SavedRecipe[] = [
   {
     id: 'banana-peanut-butter-sandwich',
     name: 'Banana Peanut Butter Sandwich',
+    imageAlt: 'Sliced banana and peanut butter between layers of golden toast',
     creator: '_harshprataps',
     category: 'Meal',
     ingredients: [{ items: ['4 slices whole wheat bread', '2 tbsp peanut butter', '1 banana', 'Butter for cooking', 'Almonds (optional)'] }],
@@ -150,6 +163,7 @@ export const savedRecipes: SavedRecipe[] = [
   {
     id: 'paneer-sabji-roti',
     name: 'Paneer Sabji Roti',
+    imageAlt: 'Paneer cubes in a rich curry served with rotis and a small bowl of curd',
     creator: '_harshprataps',
     category: 'Meal',
     ingredients: [{ items: ['200 g paneer', '4 roti', '100 g curd'] }],
@@ -158,6 +172,7 @@ export const savedRecipes: SavedRecipe[] = [
   {
     id: 'sprouts-paneer-and-nuts',
     name: 'Sprouts, Paneer & Nuts',
+    imageAlt: 'Paneer cubes, mung sprouts, nuts, dried figs, dates and raisins arranged in a bowl',
     creator: 'thebigboyzbody',
     category: 'Snack',
     ingredients: [{ items: ['30 g sprouts', '100 g paneer', '25 g peanuts', '3 anjeer (figs)', '5 badam (almonds)', '3 dates', '15 kismis (raisins)'] }],
@@ -165,6 +180,7 @@ export const savedRecipes: SavedRecipe[] = [
   {
     id: 'soya-chunks-and-curd',
     name: 'Soya Chunks & Curd',
+    imageAlt: 'Soya chunks and diced vegetables in curd with green mint chutney',
     creator: 'thebigboyzbody',
     category: 'Meal',
     ingredients: [{ items: ['50 g soaked soya chunks', '100 g curd', 'Cucumber', 'Onion', 'Tomato', 'Spices', '1 tbsp mint chutney'] }],
@@ -172,6 +188,7 @@ export const savedRecipes: SavedRecipe[] = [
   {
     id: 'overnight-oats',
     name: 'Overnight Oats',
+    imageAlt: 'A jar of soaked oats topped with dried figs, almonds, raisins and peanut butter',
     creator: 'thebigboyzbody',
     category: 'Meal',
     ingredients: [{ items: ['50 g oats', '50 g muesli', '3 anjeer (figs)', '5–6 almonds', '20 kismis (raisins)', 'Honey', '1 tbsp peanut butter', '250 ml milk'] }],
@@ -180,6 +197,7 @@ export const savedRecipes: SavedRecipe[] = [
   {
     id: 'sprouted-chana-and-moong',
     name: 'Sprouted Chana & Moong',
+    imageAlt: 'Sprouted black chickpeas and green mung beans with almonds and dried fruit',
     creator: 'thebigboyzbody',
     category: 'Snack',
     ingredients: [{ items: ['50 g black sprouted chana', '50 g sprouted moong', 'Almonds and kismis (raisins)', 'Anjeer (figs)', 'Dates'] }],
@@ -187,6 +205,7 @@ export const savedRecipes: SavedRecipe[] = [
   {
     id: 'crispy-potato-bread-bites',
     name: 'Crispy Potato Bread Bites',
+    imageAlt: 'Golden breadcrumb squares split open to show the spiced potato filling',
     creator: 'khana_peena_recipe',
     category: 'Snack',
     ingredients: [
@@ -203,6 +222,7 @@ export const savedRecipes: SavedRecipe[] = [
   {
     id: 'banana-peanut-butter-thickshake',
     name: 'Banana Peanut Butter Thickshake',
+    imageAlt: 'Thick banana shake with a swirl of peanut butter and banana slices',
     category: 'Shake',
     ingredients: [{ items: ['1 banana', '1 cup unsweetened almond milk', '1 tbsp peanut butter', '1 tbsp soaked oats', 'Ice cubes'] }],
     method: ['Blend until thick and smooth.'],
@@ -211,6 +231,7 @@ export const savedRecipes: SavedRecipe[] = [
   {
     id: 'chocolate-coconut-shake',
     name: 'Chocolate Coconut Shake',
+    imageAlt: 'Dark chocolate shake topped with coconut flakes in a ridged glass',
     category: 'Shake',
     ingredients: [{ items: ['1 cup unsweetened coconut milk beverage', '1 tbsp cocoa powder', '2 soft dates', '1 tbsp cashew butter', 'A pinch of cinnamon or cardamom (optional)'] }],
     method: ['Blend until smooth.'],
@@ -219,6 +240,7 @@ export const savedRecipes: SavedRecipe[] = [
   {
     id: 'mango-yogurt-smoothie',
     name: 'Mango Yogurt Smoothie',
+    imageAlt: 'Golden yogurt smoothie topped with mango cubes and chia seeds',
     category: 'Shake',
     ingredients: [{ items: ['½ cup chopped ripe mango', '½ cup plain lactose-free or plant yogurt', '½ cup oat milk', '1 tbsp chia seeds or soaked almonds'] }],
     method: ['Blend until thick and creamy.'],
@@ -229,11 +251,12 @@ export const savedRecipes: SavedRecipe[] = [
   {
     id: 'banana-nut-date-smoothie',
     name: 'Banana, Nut & Date Smoothie',
+    imageAlt: 'Banana and date smoothie topped with chopped nuts in a rounded glass',
     creator: 'dhanushh.x',
     category: 'Shake',
     ingredients: [{ items: ['2 bananas', '20 g almonds', '20 g cashews', '6 dates', '20 g raisins', '2 tbsp honey', '250 ml milk'] }],
     method: ['Blend the ingredients until smooth.'],
     macros: { calories: 800 },
-    note: 'Around 800 kcal in the source. The full recipe contains several ingredients that can be portion-sensitive, including cashews, dried fruit, honey, and regular milk.',
+    note: 'About 800 kcal for the full recipe. Cashews, dried fruit, honey, and regular milk can be portion-sensitive.',
   },
 ];

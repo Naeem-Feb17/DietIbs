@@ -12,5 +12,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "server", "shared", "tests/*.test.ts"]
+  "include": ["src", "server", "shared", "tests/*.test.ts", "vite.config.ts"]
 }

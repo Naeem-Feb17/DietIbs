@@ -18,7 +18,7 @@ const budgetOptions = [
     step: 'Moisturizer',
     options: 'Vaseline Deep Moisture Lotion (100 ml) or Nivea Soft Cream (25 ml–50 ml)',
     price: '₹60 – ₹100',
-    note: 'Lightweight, readily available at local kirana and medical stores, and suitable for face and hands according to your notes.',
+    note: 'Lightweight options available at many local kirana and medical stores. Check the label for use on your face and hands.',
   },
 ] as const;
 
@@ -69,7 +69,7 @@ export function SkinCare() {
           <span className="icon-tile icon-sage"><Wallet size={20} /></span>
           <h2 id="skin-budget-heading">Budget alternatives</h2>
         </header>
-        <p className="skin-budget-intro">Product notes and approximate prices from your list.</p>
+        <p className="skin-budget-intro">Prices are approximate and may vary by store and pack size.</p>
         <div className="skin-budget-grid">
           {budgetOptions.map(({ step, options, price, note }) => <article className="skin-budget-option" key={step}>
             <div className="skin-budget-label"><h3>{step}</h3><span className="skin-budget-price">{price}</span></div>

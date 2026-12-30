@@ -7,7 +7,6 @@ import type { ReminderProfile } from '../shared/reminders.ts';
 import { Dashboard, eventPresentation } from './Dashboard.tsx';
 import { GroomingGuide, MovementGuide } from './CareGuides.tsx';
 import { DailyRoutine } from './FoodGuides.tsx';
-import { OriginalNotes } from './OriginalNotes.tsx';
 import { RecipeLibrary } from './RecipeLibrary.tsx';
 import { SkinCare } from './SkinCare.tsx';
 import { HabitsView, SectionNavigation, SettingsView } from './Tabs.tsx';
@@ -33,7 +32,6 @@ const subviews = {
   'food-references': 'shakes',
   'daily-routine': 'habits',
   movement: 'habits',
-  'original-notes': 'habits',
   grooming: 'skin-care',
 } as const satisfies Record<string, Tab>;
 type Subview = keyof typeof subviews;
@@ -43,7 +41,6 @@ const habitSections = [
   { id: 'habits', label: 'Checklist' },
   { id: 'daily-routine', label: 'Daily routine' },
   { id: 'movement', label: 'Movement' },
-  { id: 'original-notes', label: 'Original notes' },
 ] as const;
 
 const careSections = [
@@ -313,7 +310,6 @@ function App() {
           {view === 'habits' && <HabitsView slots={slots} zone={settings.zone} day={day} onCheck={check} />}
           {view === 'daily-routine' && <DailyRoutine />}
           {view === 'movement' && <MovementGuide />}
-          {view === 'original-notes' && <OriginalNotes />}
         </>}
         {tab === 'skin-care' && <>
           <SectionNavigation label="Skin care and grooming" items={careSections} current={view} onSelect={go} />

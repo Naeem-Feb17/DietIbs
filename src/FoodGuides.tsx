@@ -56,7 +56,6 @@ export function DailyRoutine() {
         <p>If it fits your schedule, finish dinner by about 9:30 p.m. and aim to be in bed before midnight. Use the bathroom if you feel the urge. If large drinks close to bed wake you, have more of your fluids earlier.</p>
       </section>
     </div>
-    <p className="source-note"><a href="#original-notes">Read the original meal and routine notes</a></p>
   </>;
 }
 

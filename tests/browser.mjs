@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
-import { originalNotes } from '../src/originalNotes.ts';
+import { recipes as shakeRecipes } from '../src/content.ts';
+import { dandyShake, savedRecipes } from '../src/savedRecipes.ts';
 
 const base = process.env.STILLWELL_TEST_URL ?? 'http://localhost:3000';
 const browser = await chromium.launch({
@@ -15,6 +16,28 @@ const page = await context.newPage();
 page.on('pageerror', (error) => errors.push(error.message));
 const nav = (label) => page.getByRole('link', { name: label, exact: true });
 const progress = (label) => page.getByRole('progressbar', { name: label });
+
+async function assertNoSourceLinks() {
+  assert.equal(await page.getByText(/read the original|original notes|original text|from your notes/i).count(), 0);
+  assert.equal(await page.locator('a[href="#original-notes"], a[download], main pre').count(), 0);
+}
+
+async function openRecipePhoto({ id, name }) {
+  const card = page.locator('.recipe-card').filter({ has: page.getByRole('heading', { name, exact: true }) });
+  const photo = card.locator('img');
+  await photo.scrollIntoViewIfNeeded();
+  await photo.evaluate((img) => img.decode());
+  assert.equal(await photo.getAttribute('src'), `/images/${id}.webp`);
+  assert.ok((await photo.getAttribute('alt'))?.trim());
+  const { x, y, width, height } = await photo.boundingBox();
+  assert.ok(width > 0 && height > 0);
+  await page.mouse.click(x + width / 2, y + height / 2);
+  const dialog = page.getByRole('dialog', { name, exact: true });
+  const detail = dialog.locator('img');
+  await detail.evaluate((img) => img.decode());
+  assert.equal(await detail.getAttribute('src'), await photo.getAttribute('src'));
+  return dialog;
+}
 
 try {
   await page.clock.setFixedTime(new Date('2026-12-08T15:30:00Z'));
@@ -45,9 +68,8 @@ try {
   await nav('Recipes').click();
   const recipes = page.getByRole('button', { name: 'View recipe' });
   assert.equal(await recipes.count(), 5);
-  for (let index = 0; index < 5; index += 1) {
-    await recipes.nth(index).click();
-    const dialog = page.getByRole('dialog');
+  for (const [index, recipe] of shakeRecipes.entries()) {
+    const dialog = await openRecipePhoto(recipe);
     await dialog.getByRole('heading', { name: 'Ingredients' }).waitFor();
     assert.ok(await dialog.locator('.ingredients dd').count() >= 4);
     assert.equal(await dialog.locator('.recipe-steps li').count(), 3);
@@ -62,6 +84,11 @@ try {
 
   await page.getByRole('button', { name: 'Saved recipes', exact: true }).click();
   assert.equal(await page.locator('.saved-recipe-card').count(), 21);
+  await assertNoSourceLinks();
+  for (const recipe of savedRecipes) {
+    const dialog = await openRecipePhoto(recipe);
+    await dialog.getByRole('button', { name: 'Close recipe' }).click();
+  }
   await page.getByRole('button', { name: 'View Mughlai Chicken Handi', exact: true }).click();
   let savedDialog = page.getByRole('dialog', { name: 'Mughlai Chicken Handi' });
   await savedDialog.getByText('From @chef_nehalkarkera', { exact: true }).waitFor();
@@ -87,10 +114,15 @@ try {
   await page.getByRole('button', { name: 'Groceries', exact: true }).click();
   await page.getByRole('heading', { name: 'Groceries', exact: true }).waitFor();
   await page.getByRole('heading', { name: 'Shake bases' }).waitFor();
+  await assertNoSourceLinks();
   await page.getByRole('link', { name: 'Browse saved product links and diet costs' }).click();
   await page.getByRole('heading', { name: 'Food references', exact: true }).waitFor();
+  await assertNoSourceLinks();
   assert.equal(await page.locator('.food-product').count(), 59);
   assert.equal(await page.locator('.food-product a').count(), 58);
+  const foodText = await readFile(new URL('../src/foodReference.txt', import.meta.url), 'utf8');
+  const productLinks = foodText.match(/https:\/\/\S+/g).filter((url) => !url.endsWith('...'));
+  assert.deepEqual(await page.locator('.food-product a').evaluateAll((links) => links.map((a) => a.href)), productLinks);
   assert.equal(await page.locator('.food-product a[href="https://amzn.to/4cDunFt"]').count(), 2);
   await page.getByText('Incomplete Blinkit link', { exact: true }).waitFor();
   await page.getByRole('button', { name: 'Meal plans and costs', exact: true }).click();
@@ -99,17 +131,11 @@ try {
   await page.getByText('3,100 kcal', { exact: true }).waitFor();
   await page.setViewportSize({ width: 320, height: 844 });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await page.getByRole('button', { name: 'Original text', exact: true }).click();
-  const originalFile = await readFile(new URL('../src/foodReference.txt', import.meta.url));
-  assert.equal(await page.locator('.food-source-text').textContent(), originalFile.toString('utf8'));
-  const sourceHref = await page.getByRole('link', { name: 'Download original text' }).getAttribute('href');
-  const sourceResponse = await page.request.get(new URL(sourceHref, base).href);
-  assert.deepEqual(await sourceResponse.body(), originalFile);
+  await assertNoSourceLinks();
   await page.getByRole('button', { name: 'Saved recipes', exact: true }).click();
-  await page.getByRole('button', { name: 'View The Dandy Shake', exact: true }).click();
-  const dandy = page.getByRole('dialog', { name: 'The Dandy Shake' });
+  const dandy = await openRecipePhoto(dandyShake);
   await dandy.getByText('1,012', { exact: true }).waitFor();
-  await dandy.getByText(/64 g as listed/).waitFor();
+  await dandy.getByText(/2 tbsp peanut butter \(reported weight 64 g\)/).waitFor();
   await dandy.getByRole('button', { name: 'Close recipe' }).click();
   await page.setViewportSize({ width: 1440, height: 960 });
 
@@ -124,19 +150,18 @@ try {
   await page.getByRole('button', { name: 'Daily routine', exact: true }).click();
   await page.getByRole('heading', { name: 'Daily routine', exact: true }).waitFor();
   await page.getByText('5:30–6:30 p.m.', { exact: true }).waitFor();
+  await assertNoSourceLinks();
   await page.getByRole('button', { name: 'Movement', exact: true }).click();
   await page.getByRole('heading', { name: 'When walking brings on leg pain' }).waitFor();
   await page.reload();
   await page.getByRole('heading', { name: 'Strength after assessment' }).waitFor();
-  await page.getByRole('link', { name: 'Read the original home and gym workout plans' }).click();
-  await page.getByRole('heading', { name: 'Original notes', exact: true }).waitFor();
-  assert.deepEqual(await page.locator('.original-note-text').allTextContents(), originalNotes.map(({ text }) => text));
+  await assertNoSourceLinks();
   await page.setViewportSize({ width: 320, height: 844 });
-  await page.getByText('Body, hair, skin, jawline, and testosterone', { exact: true }).click();
-  await page.getByText(/Consider trying ashwagandha/).waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.goto(new URL('/#original-notes', base).href);
   await page.reload();
-  await page.getByRole('heading', { name: 'Original notes', exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'Today’s routine' }).waitFor();
+  await assertNoSourceLinks();
   await page.setViewportSize({ width: 1440, height: 960 });
   await nav('Today’s Timeline').click();
   assert.equal(await page.getByRole('button', { name: 'Mark Eat slowly incomplete' }).getAttribute('aria-pressed'), 'true');
@@ -186,6 +211,7 @@ try {
   await page.getByRole('button', { name: 'Grooming', exact: true }).click();
   await page.getByRole('heading', { name: 'Grooming', exact: true }).waitFor();
   await page.getByRole('heading', { name: 'Hair and scalp' }).waitFor();
+  await assertNoSourceLinks();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.getByRole('link', { name: 'cleanser, moisturizer, and sunscreen routine' }).click();
   await page.getByRole('heading', { name: 'Skin care', exact: true }).waitFor();

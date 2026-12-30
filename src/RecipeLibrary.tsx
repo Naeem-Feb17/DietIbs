@@ -13,7 +13,7 @@ const recipeSections = [
   { id: 'shakes', label: 'Shake menu', description: 'Calorie-dense shakes with measured portions, simple prep, and room for your tolerance.' },
   { id: 'saved-recipes', label: 'Saved recipes', description: 'Meals, snacks, and shakes you’ve added to Stillwell.' },
   { id: 'groceries', label: 'Groceries', description: 'Shopping ideas for meals at home and thickshakes. Pick what you enjoy and tolerate.' },
-  { id: 'food-references', label: 'Food references', description: 'Browse the chocolate and snack shopping links, diet costs, and three-meal plan from your notes.' },
+  { id: 'food-references', label: 'Food references', description: 'Browse chocolates and snacks, compare daily food costs, and explore a three-meal plan.' },
 ] as const;
 type RecipeSection = (typeof recipeSections)[number]['id'];
 
@@ -36,8 +36,11 @@ export function RecipeLibrary({ section, onSectionChange, ...shakeProps }: Libra
     {section === 'shakes' && <ShakeMenu {...shakeProps} />}
     {section === 'food-references' && <FoodReferences />}
     {section === 'groceries' && <p className="source-note"><a href="#food-references">Browse saved product links and diet costs</a></p>}
-    {(section === 'saved-recipes' || section === 'groceries') && <p className="source-note"><a href="#original-notes">Read the original recipes, grocery list, and supplement notes</a></p>}
   </>;
+}
+
+function RecipeImage({ recipe, inDialog }: { recipe: Recipe | SavedRecipe; inDialog?: boolean }) {
+  return <img src={`/images/${recipe.id}.webp`} alt={recipe.imageAlt} loading={inDialog ? 'eager' : 'lazy'} />;
 }
 
 function ShakeMenu({ selected, dayFlare, hasShake, onSelectShake }: Omit<LibraryProps, 'section' | 'onSectionChange'>) {
@@ -48,7 +51,8 @@ function ShakeMenu({ selected, dayFlare, hasShake, onSelectShake }: Omit<Library
   return <>
     <div className="recipe-grid">
       {recipes.map((recipe) => <article className="panel recipe-card" key={recipe.id}>
-        <div className="recipe-photo"><img src={recipe.image} alt={`${recipe.name} smoothie in a glass`} loading="lazy" />
+        <div className="recipe-photo">
+          <RecipeImage recipe={recipe} />
           <span className="photo-time"><Clock3 size={13} /> {recipe.minutes} min</span>
           {recipe.id === selected && hasShake && !dayFlare && <span className="photo-time photo-planned"><Check size={13} /> Planned today</span>}
         </div>
@@ -68,7 +72,7 @@ function ShakeMenu({ selected, dayFlare, hasShake, onSelectShake }: Omit<Library
 }
 
 function ShakeRecipeDialog({ recipe, selected, unavailable, onClose, onSelect }: { recipe: Recipe; selected: string; unavailable: string; onClose: () => void; onSelect: (id: string) => void }) {
-  return <RecipeDialog image={recipe.image} onClose={onClose}>
+  return <RecipeDialog recipe={recipe} onClose={onClose}>
     <div className="eyebrow date-label"><Clock3 size={14} /> {recipe.minutes} minutes <span>·</span> 1 serving</div>
     <h2 id="recipe-title">{recipe.name}</h2>
     <RecipeMacros nutrition={recipe.nutrition} />
@@ -107,8 +111,11 @@ function SavedRecipes() {
       {visible.map((recipe) => {
         const Icon = recipe.category === 'Shake' ? GlassWater : CookingPot;
         return <article className="panel recipe-card saved-recipe-card" key={recipe.id}>
+          <div className="recipe-photo">
+            <RecipeImage recipe={recipe} />
+            <span className="photo-time"><Icon size={13} /> {recipe.timing ?? recipe.category}</span>
+          </div>
           <div className="recipe-body">
-            <div className="saved-recipe-header"><span className="icon-tile icon-sage"><Icon size={19} /></span><span className="event-label">{recipe.timing ?? recipe.category}</span></div>
             <h2>{recipe.name}</h2>
             {recipe.creator && <p>@{recipe.creator}</p>}
             {recipe.macros && <div className="recipe-stats"><span>{recipe.macros.calories.toLocaleString('en-US')} kcal reported</span></div>}
@@ -122,7 +129,7 @@ function SavedRecipes() {
 }
 
 function SavedRecipeDialog({ recipe, onClose }: { recipe: SavedRecipe; onClose: () => void }) {
-  return <RecipeDialog onClose={onClose}>
+  return <RecipeDialog recipe={recipe} onClose={onClose}>
     <div className="eyebrow date-label">{recipe.timing ?? recipe.category}</div>
     <h2 id="recipe-title">{recipe.name}</h2>
     {recipe.creator && <p className="recipe-attribution">From @{recipe.creator}</p>}
@@ -153,7 +160,7 @@ function RecipeMacros({ nutrition }: { nutrition: NonNullable<SavedRecipe['macro
   return <div className="dialog-macros">{metrics.map(({ value, label }) => <div key={label}><strong>{value}</strong><small>{label}</small></div>)}</div>;
 }
 
-function RecipeDialog({ image, children, onClose }: { image?: string; children: ReactNode; onClose: () => void }) {
+function RecipeDialog({ recipe, children, onClose }: { recipe: Recipe | SavedRecipe; children: ReactNode; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     ref.current?.showModal();
@@ -162,11 +169,13 @@ function RecipeDialog({ image, children, onClose }: { image?: string; children: 
     return () => { document.body.style.overflow = previous; };
   }, []);
 
-  const close = <button type="button" className="dialog-close icon-button" aria-label="Close recipe" onClick={onClose}><X size={20} /></button>;
   return <dialog ref={ref} className="recipe-dialog" aria-labelledby="recipe-title" onClose={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <div className="dialog-inner">
-      {image ? <div className="dialog-photo"><img src={image} alt="" />{close}</div> : close}
-      <div className={`dialog-body${image ? '' : ' saved-dialog-body'}`}>{children}</div>
+      <div className="dialog-photo">
+        <RecipeImage recipe={recipe} inDialog />
+        <button type="button" className="dialog-close icon-button" aria-label="Close recipe" onClick={onClose}><X size={20} /></button>
+      </div>
+      <div className="dialog-body">{children}</div>
     </div>
   </dialog>;
 }

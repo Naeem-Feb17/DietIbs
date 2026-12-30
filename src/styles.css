@@ -297,11 +297,9 @@ p, h1, h2, h3, dl, dd { margin: 0; }
 .saved-recipes-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; margin-bottom: 16px; }
 .saved-recipes-note { display: flex; align-items: flex-start; gap: 6px; color: var(--muted); font-size: 12px; line-height: 1.45; }
 .saved-recipes-note svg { color: var(--forest); margin-top: 1px; }
-.recipe-card { overflow: hidden; display: flex; flex-direction: column; }
-.saved-recipe-header { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; }
-.saved-recipe-card .icon-tile { width: 32px; height: 32px; }
-.recipe-photo { position: relative; height: 191px; background: #eee6d9; overflow: hidden; }
-.recipe-photo img, .dialog-photo img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center 52%; }
+.recipe-card { position: relative; overflow: hidden; display: flex; flex-direction: column; }
+.recipe-photo, .dialog-photo { position: relative; width: 100%; aspect-ratio: 3 / 2; background: #eee6d9; overflow: hidden; }
+.recipe-photo img, .dialog-photo img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center 10%; }
 .photo-time { display: inline-flex; align-items: center; gap: 5px; position: absolute; top: 12px; right: 12px; border-radius: 20px; padding: 5px 8px; background: #fffdf8; color: #466051; font-size: 11px; font-weight: 720; }
 .photo-planned { inset: auto auto 12px 12px; background: #edf6ea; color: #365c43; }
 .recipe-body { padding: 16px 18px; display: flex; flex-direction: column; flex: 1; }
@@ -309,7 +307,11 @@ p, h1, h2, h3, dl, dd { margin: 0; }
 .recipe-body p { color: var(--muted); font-size: 13px; line-height: 1.45; margin: 6px 0 12px; flex: 1; }
 .recipe-stats { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-bottom: 11px; }
 .recipe-stats span { display: inline-flex; align-items: center; gap: 3px; color: #486758; font-size: 11px; font-weight: 730; background: #f1f5ee; border-radius: 20px; padding: 4px 7px; }
-.recipe-body .text-button { align-self: start; font-size: 13px; }
+.saved-recipe-card h2 { margin-bottom: 8px; }
+.saved-recipe-card p { margin-top: 0; overflow-wrap: anywhere; }
+.recipe-body .text-button { align-self: start; margin-top: auto; font-size: 13px; }
+/* Let the photo and title open the recipe through the same keyboard-accessible button. */
+.recipe-body .text-button::after { content: ''; position: absolute; inset: 0; }
 .source-note, .setting-note { font-size: 13px; color: var(--muted); line-height: 1.55; }
 .source-note { margin: 19px 0 0; }
 .source-note a { text-underline-offset: 2px; }
@@ -317,11 +319,10 @@ p, h1, h2, h3, dl, dd { margin: 0; }
 .recipe-dialog { border: none; border-radius: 19px; padding: 0; color: var(--ink); background: white; width: min(560px, calc(100vw - 26px)); max-height: calc(100dvh - 38px); box-shadow: 0 15px 52px #1b372955; }
 .recipe-dialog::backdrop { background: #182f24a8; }
 .dialog-inner { position: relative; }
-.dialog-photo { height: 185px; position: relative; background: #eee6d9; }
+.dialog-photo { max-height: min(34dvh, 320px); }
 .dialog-close { position: absolute; right: 12px; top: 12px; width: 36px; height: 36px; border-radius: 50%; background: white; }
 .dialog-body { padding: 20px 24px 24px; }
 .dialog-body h2 { font: 400 35px/1.12 var(--serif); margin: 6px 0 14px; letter-spacing: -.02em; }
-.saved-dialog-body h2 { padding-right: 28px; margin-bottom: 4px; }
 .recipe-attribution { color: var(--muted); font-size: 13px; margin-bottom: 16px; overflow-wrap: anywhere; }
 .dialog-macros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 18px; }
 .dialog-macros div { border-radius: 9px; background: #eff4eb; padding: 8px 6px; text-align: center; }
@@ -396,12 +397,9 @@ p, h1, h2, h3, dl, dd { margin: 0; }
 .guide-times h3 { font-size: 14px; margin-bottom: 3px; }
 .guide-time { color: var(--forest); font-size: 12px; font-weight: 730; padding-top: 2px; }
 .guide-callout { background: #fbf7ef; margin-bottom: 16px; }
-.original-notes { max-width: 850px; }
-.original-notes aside p { margin: 0; }
-.original-note { margin-bottom: 10px; }
-.original-note summary { cursor: pointer; padding: 15px 18px; font-weight: 720; }
-.original-note summary::marker { color: var(--forest); }
-.original-note-text { padding: 14px 0 6px; margin: 0 18px 15px; border-top: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 14px; line-height: 1.6; }
+.food-group { margin-bottom: 10px; }
+.food-group summary { cursor: pointer; padding: 15px 18px; font-weight: 720; }
+.food-group summary::marker { color: var(--forest); }
 .food-shopping { max-width: 920px; }
 .food-item-count { margin-left: 8px; color: var(--muted); font-weight: 500; font-size: 12px; }
 .food-product-list { list-style: none; margin: 0 18px 12px; padding: 0; }
@@ -409,8 +407,6 @@ p, h1, h2, h3, dl, dd { margin: 0; }
 .food-product > div { flex: 1 1 230px; }
 .food-product p, .food-product small { color: var(--muted); font-size: 13px; line-height: 1.5; }
 .food-product p { margin-top: 3px; }
-.food-source-download { margin-bottom: 12px; }
-.food-source-text { margin: 16px 18px; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 14px; line-height: 1.6; }
 .food-costs { margin-top: 10px; }
 .food-costs dd { white-space: normal; text-align: right; }
 .food-reference-subheading { margin-top: 16px; font-size: 14px; }
@@ -458,7 +454,6 @@ p, h1, h2, h3, dl, dd { margin: 0; }
   .streak-card { order: 5; }
   .history-card { order: 6; }
   .habit-grid, .recipe-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .recipe-photo { height: 165px; }
   .toast { bottom: calc(67px + env(safe-area-inset-bottom)); }
 }
 
@@ -498,12 +493,13 @@ p, h1, h2, h3, dl, dd { margin: 0; }
   .habit-grid, .skin-grid, .guide-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .skin-card, .guide-card { padding: 15px; }
   .recipe-grid { gap: 9px; }
-  .recipe-photo { height: 122px; }
+  .recipe-photo { aspect-ratio: 4 / 3; }
   .recipe-body { padding: 11px; }
   .recipe-body h2 { font-size: 19px; }
   .recipe-body p { font-size: 11px; }
   .recipe-stats span { font-size: 10px; }
   .photo-time { top: 7px; right: 7px; font-size: 10px; }
+  .saved-recipe-card .photo-time { top: auto; bottom: 7px; }
   .photo-planned { inset: auto auto 7px 7px; }
   .settings-card, .habit-card { padding: 15px; }
   .dialog-body { padding-inline: 16px; }

@@ -5,7 +5,7 @@ export type Recipe = {
   name: string;
   note: string;
   minutes: number;
-  image: string;
+  imageAlt: string;
   ingredients: Ingredient[];
   steps: string[];
   tip: string;
@@ -33,41 +33,46 @@ const vanilla = food('Vanilla extract', 'ml', 288, 0.06, 12.65, 0.06);
 
 const measure = (ingredient: Food, amount: number): Ingredient => ({ ...ingredient, amount });
 
-function recipe(input: Omit<Recipe, 'nutrition' | 'image'>): Recipe {
+function recipe(input: Omit<Recipe, 'nutrition'>): Recipe {
   const totals = { calories: 0, protein: 0, carbs: 0, fat: 0 };
   (Object.keys(totals) as (keyof Nutrition)[]).forEach((key) => {
     totals[key] = Math.round(input.ingredients.reduce((sum, part) => sum + part.per100[key] * part.amount / 100, 0));
   });
-  return { ...input, nutrition: totals, image: `/images/${input.id}.webp` };
+  return { ...input, nutrition: totals };
 }
 
 export const recipes = [
   recipe({
     id: 'banana-peanut', name: 'Banana Peanut Butter', note: 'Creamy banana, rolled oats, and a spoonful of peanut butter.', minutes: 5,
+    imageAlt: 'Creamy tan shake beside banana slices and peanuts',
     ingredients: [measure(milk, 240), measure(banana, 65), measure(peanut, 24), measure(oat, 22)],
     steps: ['Pulse the dry oats into a fine powder.', 'Add the milk, banana, and peanut butter.', 'Blend for 30–45 seconds and serve.'],
     tip: 'Use a firm, slightly green banana and weigh it after peeling. Try half a serving first if fruit and oats together feel filling.',
   }),
   recipe({
     id: 'maple-oat', name: 'Maple Oat', note: 'A lightly sweet oat shake with a mellow maple finish.', minutes: 5,
+    imageAlt: 'Oat shake topped with rolled oats beside a small jug of maple syrup',
     ingredients: [measure(milk, 240), measure(oat, 30), measure(peanut, 16), measure(maple, 18)],
     steps: ['Pulse the oats to a flour-like texture.', 'Pour in the milk and add peanut butter and maple syrup.', 'Blend until smooth, then let the foam settle for a minute.'],
     tip: 'Use pure maple syrup and lactose-free milk. Blend the oats fine for a smoother texture and keep the 30 g oat portion as measured.',
   }),
   recipe({
     id: 'strawberry-chia', name: 'Strawberry Chia', note: 'Strawberry and almond milk with a little chia for body.', minutes: 8,
+    imageAlt: 'Pink strawberry shake sprinkled with chia seeds',
     ingredients: [measure(almondMilk, 240), measure(strawberry, 55), measure(chia, 10), measure(peanut, 24), measure(oat, 22), measure(maple, 12)],
     steps: ['Stir the chia into the almond milk and rest for 5 minutes.', 'Pulse oats in the blender, then add the milk mixture and remaining ingredients.', 'Blend until smooth.'],
     tip: 'Choose almond milk without added inulin or chicory root. Chia adds fiber, so start with half the shake if you’re increasing fiber slowly.',
   }),
   recipe({
     id: 'blueberry-almond', name: 'Blueberry Almond', note: 'A berry shake with almond butter and a protein boost.', minutes: 5,
+    imageAlt: 'Purple shake flecked with blueberries beside whole almonds',
     ingredients: [measure(milk, 240), measure(blueberry, 45), measure(almond, 12), measure(oat, 22), measure(whey, 20)],
     steps: ['Pulse the oats until fine.', 'Add the milk, blueberries, almond butter, and whey isolate.', 'Blend for 30–45 seconds, then let it settle before sipping.'],
     tip: 'Pick a lactose-free isolate with no added inulin or sugar alcohols. Keep almond butter to the measured 12 g and check how the full serving feels.',
   }),
   recipe({
     id: 'vanilla-rice', name: 'Vanilla Rice Protein', note: 'Soft vanilla, pure maple, and plain rice protein.', minutes: 4,
+    imageAlt: 'Pale vanilla shake with a vanilla bean and rice grains alongside',
     ingredients: [measure(milk, 240), measure(riceProtein, 22), measure(peanut, 24), measure(maple, 12), measure(vanilla, 2)],
     steps: ['Whisk the rice protein into half the milk to break up clumps.', 'Add the remaining milk, peanut butter, maple syrup, and vanilla.', 'Blend briefly and serve at a temperature you prefer.'],
     tip: 'Use a single-ingredient rice protein or a certified low-FODMAP powder. Protein blends can contain added fibers and sweeteners.',
