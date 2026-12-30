@@ -3,7 +3,7 @@ type IngredientGroup = { name?: string; items: string[] };
 export type SavedRecipe = {
   id: string;
   name: string;
-  creator: string;
+  creator?: string;
   category: 'Meal' | 'Shake' | 'Snack';
   timing?: string;
   ingredients: IngredientGroup[];
@@ -176,5 +176,29 @@ export const savedRecipes: SavedRecipe[] = [
       'Mix cornflour, maida, and water into a slurry. Dip each piece in the slurry and roll it in breadcrumbs.',
       'Deep-fry the bites over medium-high heat.',
     ],
+  },
+  {
+    id: 'banana-peanut-butter-thickshake',
+    name: 'Banana Peanut Butter Thickshake',
+    category: 'Shake',
+    ingredients: [{ items: ['1 banana', '1 cup unsweetened almond milk', '1 tbsp peanut butter', '1 tbsp soaked oats', 'Ice cubes'] }],
+    method: ['Blend until thick and smooth.'],
+    note: 'Start with half a banana if a whole one feels too filling. A firm banana is an option if ripe bananas bother you.',
+  },
+  {
+    id: 'chocolate-coconut-shake',
+    name: 'Chocolate Coconut Shake',
+    category: 'Shake',
+    ingredients: [{ items: ['1 cup unsweetened coconut milk beverage', '1 tbsp cocoa powder', '2 soft dates', '1 tbsp cashew butter', 'A pinch of cinnamon or cardamom (optional)'] }],
+    method: ['Blend until smooth.'],
+    note: 'Dates and cashew butter may trigger symptoms. Try a smaller serving or use a sweetener or nut butter you already tolerate.',
+  },
+  {
+    id: 'mango-yogurt-smoothie',
+    name: 'Mango Yogurt Smoothie',
+    category: 'Shake',
+    ingredients: [{ items: ['½ cup chopped ripe mango', '½ cup plain lactose-free or plant yogurt', '½ cup oat milk', '1 tbsp chia seeds or soaked almonds'] }],
+    method: ['Blend until thick and creamy.'],
+    note: 'Mango and oat milk can be portion-sensitive. Try a small serving and reduce or swap either ingredient if you know it bothers you.',
   },
 ];

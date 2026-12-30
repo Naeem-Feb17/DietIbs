@@ -5,31 +5,37 @@ import { recipes } from './content.ts';
 import type { Recipe } from './content.ts';
 import { savedRecipes } from './savedRecipes.ts';
 import type { SavedRecipe } from './savedRecipes.ts';
-import { SectionIntro } from './Tabs.tsx';
+import { GroceryList } from './FoodGuides.tsx';
+import { SectionIntro, SectionNavigation } from './Tabs.tsx';
+
+const recipeSections = [
+  { id: 'shakes', label: 'Shake menu', description: 'Calorie-dense shakes with measured portions, simple prep, and room for your tolerance.' },
+  { id: 'saved-recipes', label: 'Saved recipes', description: 'Meals, snacks, and shakes you’ve added to Stillwell.' },
+  { id: 'groceries', label: 'Groceries', description: 'Shopping ideas for meals at home and thickshakes. Pick what you enjoy and tolerate.' },
+] as const;
+type RecipeSection = (typeof recipeSections)[number]['id'];
 
 type LibraryProps = {
   selected: string;
   dayFlare: boolean;
   hasShake: boolean;
-  saved: boolean;
+  section: RecipeSection;
   onSelectShake: (id: string) => void;
-  onSectionChange: (saved: boolean) => void;
+  onSectionChange: (section: RecipeSection) => void;
 };
 
-export function RecipeLibrary({ saved, onSectionChange, ...shakeProps }: LibraryProps) {
+export function RecipeLibrary({ section, onSectionChange, ...shakeProps }: LibraryProps) {
+  const current = recipeSections.find(({ id }) => id === section)!;
   return <>
-    {saved
-      ? <SectionIntro title="Saved recipes">Meals, snacks, and shakes you’ve added to Stillwell.</SectionIntro>
-      : <SectionIntro title="Shake menu">Calorie-dense shakes with measured portions, simple prep, and room for your tolerance.</SectionIntro>}
-    <div className="segments recipe-tabs" aria-label="Recipe library">
-      <button type="button" aria-pressed={!saved} onClick={() => onSectionChange(false)}>Shake menu</button>
-      <button type="button" aria-pressed={saved} onClick={() => onSectionChange(true)}>Saved recipes</button>
-    </div>
-    {saved ? <SavedRecipes /> : <ShakeMenu {...shakeProps} />}
+    <SectionIntro title={current.label}>{current.description}</SectionIntro>
+    <SectionNavigation label="Recipe library" items={recipeSections} current={section} onSelect={onSectionChange} />
+    {section === 'saved-recipes' && <SavedRecipes />}
+    {section === 'groceries' && <GroceryList />}
+    {section === 'shakes' && <ShakeMenu {...shakeProps} />}
   </>;
 }
 
-function ShakeMenu({ selected, dayFlare, hasShake, onSelectShake }: Omit<LibraryProps, 'saved' | 'onSectionChange'>) {
+function ShakeMenu({ selected, dayFlare, hasShake, onSelectShake }: Omit<LibraryProps, 'section' | 'onSectionChange'>) {
   const [open, setOpen] = useState<Recipe>();
   const targetMessage = dayFlare ? 'Shake suggestions are paused in flare-up mode.'
     : hasShake ? '' : 'There’s no available shake slot in today’s timeline.';
@@ -99,7 +105,7 @@ function SavedRecipes() {
           <div className="recipe-body">
             <div className="saved-recipe-header"><span className="icon-tile icon-sage"><Icon size={19} /></span><span className="event-label">{recipe.timing ?? recipe.category}</span></div>
             <h2>{recipe.name}</h2>
-            <p>@{recipe.creator}</p>
+            {recipe.creator && <p>@{recipe.creator}</p>}
             {recipe.macros && <div className="recipe-stats"><span>{recipe.macros.calories.toLocaleString('en-US')} kcal reported</span></div>}
             <button type="button" className="text-button" aria-label={`View ${recipe.name}`} onClick={() => setOpen(recipe)}>View recipe <ArrowRight size={15} /></button>
           </div>
@@ -114,7 +120,7 @@ function SavedRecipeDialog({ recipe, onClose }: { recipe: SavedRecipe; onClose: 
   return <RecipeDialog onClose={onClose}>
     <div className="eyebrow date-label">{recipe.timing ?? recipe.category}</div>
     <h2 id="recipe-title">{recipe.name}</h2>
-    <p className="recipe-attribution">From @{recipe.creator}</p>
+    {recipe.creator && <p className="recipe-attribution">From @{recipe.creator}</p>}
     {recipe.macros && <>
       <h3>Creator-reported nutrition</h3>
       <RecipeMacros nutrition={recipe.macros} />

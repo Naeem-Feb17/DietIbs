@@ -59,7 +59,7 @@ try {
   await page.screenshot({ path: '/tmp/stillwell-recipes.png' });
 
   await page.getByRole('button', { name: 'Saved recipes', exact: true }).click();
-  assert.equal(await page.locator('.saved-recipe-card').count(), 15);
+  assert.equal(await page.locator('.saved-recipe-card').count(), 18);
   await page.getByRole('button', { name: 'View Mughlai Chicken Handi', exact: true }).click();
   let savedDialog = page.getByRole('dialog', { name: 'Mughlai Chicken Handi' });
   await savedDialog.getByText('From @chef_nehalkarkera', { exact: true }).waitFor();
@@ -68,7 +68,7 @@ try {
   await page.keyboard.press('Escape');
   await savedDialog.waitFor({ state: 'hidden' });
   await page.getByRole('button', { name: 'Shakes', exact: true }).click();
-  assert.equal(await page.locator('.saved-recipe-card').count(), 2);
+  assert.equal(await page.locator('.saved-recipe-card').count(), 5);
   await page.getByRole('button', { name: 'View High-Calorie Shake', exact: true }).click();
   savedDialog = page.getByRole('dialog', { name: 'High-Calorie Shake' });
   await savedDialog.getByText('1,700', { exact: true }).waitFor();
@@ -77,8 +77,14 @@ try {
   await savedDialog.getByRole('button', { name: 'Close recipe' }).click();
   await page.reload();
   await page.getByRole('heading', { name: 'Saved recipes', exact: true }).waitFor();
-  assert.equal(await page.locator('.saved-recipe-card').count(), 15);
+  assert.equal(await page.locator('.saved-recipe-card').count(), 18);
   await page.screenshot({ path: '/tmp/stillwell-saved-recipes.png' });
+  await page.getByRole('button', { name: 'View Chocolate Coconut Shake' }).click();
+  await page.getByRole('dialog', { name: 'Chocolate Coconut Shake' }).getByText('2 soft dates', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Close recipe' }).click();
+  await page.getByRole('button', { name: 'Groceries', exact: true }).click();
+  await page.getByRole('heading', { name: 'Groceries', exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'Shake bases' }).waitFor();
 
   await nav('Today’s Timeline').click();
   await page.getByRole('heading', { name: 'Strawberry Chia shake', exact: true }).waitFor();
@@ -88,6 +94,13 @@ try {
   await page.getByText('1 of 6 checked today').waitFor();
   await page.getByRole('button', { name: 'Done', exact: true }).click();
   assert.equal(await page.locator('.habit-item').count(), 1);
+  await page.getByRole('button', { name: 'Daily routine', exact: true }).click();
+  await page.getByRole('heading', { name: 'Daily routine', exact: true }).waitFor();
+  await page.getByText('5:30–6:30 p.m.', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Movement', exact: true }).click();
+  await page.getByRole('heading', { name: 'When walking brings on leg pain' }).waitFor();
+  await page.reload();
+  await page.getByRole('heading', { name: 'Strength after assessment' }).waitFor();
   await nav('Today’s Timeline').click();
   assert.equal(await page.getByRole('button', { name: 'Mark Eat slowly incomplete' }).getAttribute('aria-pressed'), 'true');
 
@@ -126,6 +139,12 @@ try {
   await page.reload();
   await page.getByRole('heading', { name: 'What to expect' }).waitFor();
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Grooming', exact: true }).click();
+  await page.getByRole('heading', { name: 'Grooming', exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'Hair and scalp' }).waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.getByRole('link', { name: 'cleanser, moisturizer, and sunscreen routine' }).click();
+  await page.getByRole('heading', { name: 'Skin care', exact: true }).waitFor();
   await nav('Settings').click();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 

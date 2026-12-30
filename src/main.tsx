@@ -5,9 +5,11 @@ import type { Slot } from '../shared/schedule.ts';
 import { routineDate, scheduleForDate, shiftDate } from '../shared/schedule.ts';
 import type { ReminderProfile } from '../shared/reminders.ts';
 import { Dashboard, eventPresentation } from './Dashboard.tsx';
+import { GroomingGuide, MovementGuide } from './CareGuides.tsx';
+import { DailyRoutine } from './FoodGuides.tsx';
 import { RecipeLibrary } from './RecipeLibrary.tsx';
 import { SkinCare } from './SkinCare.tsx';
-import { HabitsView, SettingsView } from './Tabs.tsx';
+import { HabitsView, SectionNavigation, SettingsView } from './Tabs.tsx';
 import type { DayLog, FoodLog, Settings, State, Symptom } from './storage.ts';
 import { currentZone, defaultDay, defaultSettings, readState, savePush, saveSettings, updateDay, watchStorage } from './storage.ts';
 import { appleHomeScreenRequired, canPush, disablePush, enablePush, reminderSchedule, testPush, updatePush } from './push.ts';
@@ -23,11 +25,35 @@ const tabs = [
   { id: 'settings', label: 'Settings', mobile: 'Settings', icon: Settings2 },
 ] as const;
 type Tab = typeof tabs[number]['id'];
-type View = Tab | 'saved-recipes';
+
+const subviews = {
+  'saved-recipes': 'shakes',
+  groceries: 'shakes',
+  'daily-routine': 'habits',
+  movement: 'habits',
+  grooming: 'skin-care',
+} as const satisfies Record<string, Tab>;
+type Subview = keyof typeof subviews;
+type View = Tab | Subview;
+
+const habitSections = [
+  { id: 'habits', label: 'Checklist' },
+  { id: 'daily-routine', label: 'Daily routine' },
+  { id: 'movement', label: 'Movement' },
+] as const;
+
+const careSections = [
+  { id: 'skin-care', label: 'Skin care' },
+  { id: 'grooming', label: 'Grooming' },
+] as const;
+
+function isSubview(view: string): view is Subview {
+  return Object.hasOwn(subviews, view);
+}
 
 function currentView(): View {
   const hash = location.hash.slice(1);
-  if (hash === 'saved-recipes') return hash;
+  if (isSubview(hash)) return hash;
   return tabs.find((tab) => tab.id === hash)?.id ?? 'timeline';
 }
 
@@ -78,7 +104,7 @@ function makeEntries(slots: Slot[], day: DayLog, duration: number) {
 
 function App() {
   const [view, setView] = useState<View>(currentView);
-  const tab = view === 'saved-recipes' ? 'shakes' : view;
+  const tab = isSubview(view) ? subviews[view] : view;
   const [state, setState] = useState<State>({ settings: defaultSettings, days: {} });
   const [storageError, setStorageError] = useState(false);
   const [pushMessage, setPushMessage] = useState('');
@@ -276,10 +302,18 @@ function App() {
           onFlare={() => update((previous) => ({ ...previous, flare: !previous.flare, flareCheckIn: true }))}
           onRecipes={() => go('shakes')} onSettings={() => go('settings')} />}
         {tab === 'shakes' && <RecipeLibrary selected={day.recipe} dayFlare={day.flare} hasShake={slots.some((slot) => slot.kind === 'shake' && !day.foods[slot.id])}
-          saved={view === 'saved-recipes'} onSectionChange={(saved) => go(saved ? 'saved-recipes' : 'shakes')}
+          section={view === 'saved-recipes' || view === 'groceries' ? view : 'shakes'} onSectionChange={go}
           onSelectShake={(recipe) => update((previous) => ({ ...previous, recipe }), 'Today’s shake updated')} />}
-        {tab === 'habits' && <HabitsView slots={slots} zone={settings.zone} day={day} onCheck={check} />}
-        {tab === 'skin-care' && <SkinCare />}
+        {tab === 'habits' && <>
+          <SectionNavigation label="Habits and routines" items={habitSections} current={view} onSelect={go} />
+          {view === 'habits' && <HabitsView slots={slots} zone={settings.zone} day={day} onCheck={check} />}
+          {view === 'daily-routine' && <DailyRoutine />}
+          {view === 'movement' && <MovementGuide />}
+        </>}
+        {tab === 'skin-care' && <>
+          <SectionNavigation label="Skin care and grooming" items={careSections} current={view} onSelect={go} />
+          {view === 'grooming' ? <GroomingGuide /> : <SkinCare />}
+        </>}
         {tab === 'settings' && <SettingsView settings={settings} onSave={persist} onPush={() => void togglePush()} onTest={() => void sendTest()}
           push={{ enabled: Boolean(state.push?.enabled), supported: canPush(), install: appleHomeScreenRequired(), busy: pushBusy, message: pushMessage }} />}
       </main>

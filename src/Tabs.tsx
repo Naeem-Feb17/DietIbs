@@ -13,6 +13,17 @@ export function SectionIntro({ title, children }: { title: string; children: Rea
   return <header className="page-heading sub-heading"><div><h1>{title}</h1><p>{children}</p></div></header>;
 }
 
+export function SectionNavigation<View extends string>({ label, items, current, onSelect }: {
+  label: string;
+  items: readonly { id: View; label: string }[];
+  current: View;
+  onSelect: (id: View) => void;
+}) {
+  return <div className="segments section-navigation" role="group" aria-label={label}>
+    {items.map(({ id, label }) => <button key={id} type="button" aria-pressed={current === id} onClick={() => onSelect(id)}>{label}</button>)}
+  </div>;
+}
+
 export function HabitsView({ slots, zone, day, onCheck }: { slots: Slot[]; zone: string; day: DayLog; onCheck: (id: string) => void }) {
   const [filter, setFilter] = useState<'all' | 'open' | 'done'>('all');
   const items = habits.map((habit) => {
