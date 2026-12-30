@@ -30,6 +30,7 @@ type Tab = typeof tabs[number]['id'];
 const subviews = {
   'saved-recipes': 'shakes',
   groceries: 'shakes',
+  'food-references': 'shakes',
   'daily-routine': 'habits',
   movement: 'habits',
   'original-notes': 'habits',
@@ -305,7 +306,7 @@ function App() {
           onFlare={() => update((previous) => ({ ...previous, flare: !previous.flare, flareCheckIn: true }))}
           onRecipes={() => go('shakes')} onSettings={() => go('settings')} />}
         {tab === 'shakes' && <RecipeLibrary selected={day.recipe} dayFlare={day.flare} hasShake={slots.some((slot) => slot.kind === 'shake' && !day.foods[slot.id])}
-          section={view === 'saved-recipes' || view === 'groceries' ? view : 'shakes'} onSectionChange={go}
+          section={view === 'saved-recipes' || view === 'groceries' || view === 'food-references' ? view : 'shakes'} onSectionChange={go}
           onSelectShake={(recipe) => update((previous) => ({ ...previous, recipe }), 'Today’s shake updated')} />}
         {tab === 'habits' && <>
           <SectionNavigation label="Habits and routines" items={habitSections} current={view} onSelect={go} />

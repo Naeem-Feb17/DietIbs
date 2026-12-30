@@ -395,6 +395,19 @@ p, h1, h2, h3, dl, dd { margin: 0; }
 .original-note summary { cursor: pointer; padding: 15px 18px; font-weight: 720; }
 .original-note summary::marker { color: var(--forest); }
 .original-note-text { padding: 14px 0 6px; margin: 0 18px 15px; border-top: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 14px; line-height: 1.6; }
+.food-shopping { max-width: 920px; }
+.food-item-count { margin-left: 8px; color: var(--muted); font-weight: 500; font-size: 12px; }
+.food-product-list { list-style: none; margin: 0 18px 12px; padding: 0; }
+.food-product { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 4px 15px; border-top: 1px solid var(--line); padding: 12px 0; font-size: 14px; overflow-wrap: anywhere; }
+.food-product > div { flex: 1 1 230px; }
+.food-product p, .food-product small { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.food-product p { margin-top: 3px; }
+.food-source-download { margin-bottom: 12px; }
+.food-source-text { margin: 16px 18px; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 14px; line-height: 1.6; }
+.food-costs { margin-top: 10px; }
+.food-costs dd { white-space: normal; text-align: right; }
+.food-reference-subheading { margin-top: 16px; font-size: 14px; }
+.food-plan-macros { margin-top: 7px; }
 
 @media (max-width: 920px) {
   .dashboard-grid, .settings-grid { grid-template-columns: minmax(0, 1fr) 274px; gap: 17px; }

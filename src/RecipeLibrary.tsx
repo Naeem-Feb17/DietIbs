@@ -6,12 +6,14 @@ import type { Recipe } from './content.ts';
 import { savedRecipes } from './savedRecipes.ts';
 import type { SavedRecipe } from './savedRecipes.ts';
 import { GroceryList } from './FoodGuides.tsx';
+import { FoodReferences } from './FoodReferences.tsx';
 import { SectionIntro, SectionNavigation } from './Tabs.tsx';
 
 const recipeSections = [
   { id: 'shakes', label: 'Shake menu', description: 'Calorie-dense shakes with measured portions, simple prep, and room for your tolerance.' },
   { id: 'saved-recipes', label: 'Saved recipes', description: 'Meals, snacks, and shakes you’ve added to Stillwell.' },
   { id: 'groceries', label: 'Groceries', description: 'Shopping ideas for meals at home and thickshakes. Pick what you enjoy and tolerate.' },
+  { id: 'food-references', label: 'Food references', description: 'Browse the chocolate and snack shopping links, diet costs, and three-meal plan from your notes.' },
 ] as const;
 type RecipeSection = (typeof recipeSections)[number]['id'];
 
@@ -32,7 +34,9 @@ export function RecipeLibrary({ section, onSectionChange, ...shakeProps }: Libra
     {section === 'saved-recipes' && <SavedRecipes />}
     {section === 'groceries' && <GroceryList />}
     {section === 'shakes' && <ShakeMenu {...shakeProps} />}
-    {section !== 'shakes' && <p className="source-note"><a href="#original-notes">Read the original recipes, grocery list, and supplement notes</a></p>}
+    {section === 'food-references' && <FoodReferences />}
+    {section === 'groceries' && <p className="source-note"><a href="#food-references">Browse saved product links and diet costs</a></p>}
+    {(section === 'saved-recipes' || section === 'groceries') && <p className="source-note"><a href="#original-notes">Read the original recipes, grocery list, and supplement notes</a></p>}
   </>;
 }
 

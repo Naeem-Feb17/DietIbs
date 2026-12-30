@@ -13,6 +13,29 @@ export type SavedRecipe = {
   note?: string;
 };
 
+export const dandyShake: SavedRecipe = {
+  id: 'dandy-shake',
+  name: 'The Dandy Shake',
+  category: 'Shake',
+  timing: 'Breakfast or dinner',
+  ingredients: [{ items: ['60 g oats', '1 banana', '300 ml milk', '2 tbsp peanut butter (64 g as listed in the source)', '10 g cocoa powder', '2 tbsp honey'] }],
+  method: ['Blend the ingredients until smooth.'],
+  macros: { calories: 1012, carbs: 119, fat: 48, protein: 35 },
+};
+
+export const paneerBurji: SavedRecipe = {
+  id: 'paneer-burji-rotis',
+  name: 'Paneer Burji + 2 Rotis',
+  category: 'Meal',
+  timing: 'Lunch',
+  ingredients: [
+    { items: ['2 tbsp olive oil', '1 onion', '1 pinch Kasuri methi', '200 g mashed paneer', '2 rotis'] },
+    { name: 'Spices', items: ['1 pinch haldi', '1 pinch red chilli powder', '1 pinch garam masala & dhaniya powder', '½ tbsp salt', '½ tbsp Shahi paneer masala'] },
+  ],
+  method: ['Heat the olive oil on medium heat. Add the onion and Kasuri methi.', 'Add the mashed paneer and spices. Cook on low heat.', 'Add a little water, cover for 2 minutes, and serve with the rotis.'],
+  macros: { calories: 1076, carbs: 43, fat: 82, protein: 43 },
+};
+
 export const savedRecipes: SavedRecipe[] = [
   {
     id: 'mughlai-chicken-handi',
@@ -200,5 +223,17 @@ export const savedRecipes: SavedRecipe[] = [
     ingredients: [{ items: ['½ cup chopped ripe mango', '½ cup plain lactose-free or plant yogurt', '½ cup oat milk', '1 tbsp chia seeds or soaked almonds'] }],
     method: ['Blend until thick and creamy.'],
     note: 'Mango and oat milk can be portion-sensitive. Try a small serving and reduce or swap either ingredient if you know it bothers you.',
+  },
+  dandyShake,
+  paneerBurji,
+  {
+    id: 'banana-nut-date-smoothie',
+    name: 'Banana, Nut & Date Smoothie',
+    creator: 'dhanushh.x',
+    category: 'Shake',
+    ingredients: [{ items: ['2 bananas', '20 g almonds', '20 g cashews', '6 dates', '20 g raisins', '2 tbsp honey', '250 ml milk'] }],
+    method: ['Blend the ingredients until smooth.'],
+    macros: { calories: 800 },
+    note: 'Around 800 kcal in the source. The full recipe contains several ingredients that can be portion-sensitive, including cashews, dried fruit, honey, and regular milk.',
   },
 ];

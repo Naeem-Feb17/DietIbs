@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { originalNotes } from '../src/originalNotes.ts';
 
@@ -60,7 +61,7 @@ try {
   await page.screenshot({ path: '/tmp/stillwell-recipes.png' });
 
   await page.getByRole('button', { name: 'Saved recipes', exact: true }).click();
-  assert.equal(await page.locator('.saved-recipe-card').count(), 18);
+  assert.equal(await page.locator('.saved-recipe-card').count(), 21);
   await page.getByRole('button', { name: 'View Mughlai Chicken Handi', exact: true }).click();
   let savedDialog = page.getByRole('dialog', { name: 'Mughlai Chicken Handi' });
   await savedDialog.getByText('From @chef_nehalkarkera', { exact: true }).waitFor();
@@ -69,7 +70,7 @@ try {
   await page.keyboard.press('Escape');
   await savedDialog.waitFor({ state: 'hidden' });
   await page.getByRole('button', { name: 'Shakes', exact: true }).click();
-  assert.equal(await page.locator('.saved-recipe-card').count(), 5);
+  assert.equal(await page.locator('.saved-recipe-card').count(), 7);
   await page.getByRole('button', { name: 'View High-Calorie Shake', exact: true }).click();
   savedDialog = page.getByRole('dialog', { name: 'High-Calorie Shake' });
   await savedDialog.getByText('1,700', { exact: true }).waitFor();
@@ -78,7 +79,7 @@ try {
   await savedDialog.getByRole('button', { name: 'Close recipe' }).click();
   await page.reload();
   await page.getByRole('heading', { name: 'Saved recipes', exact: true }).waitFor();
-  assert.equal(await page.locator('.saved-recipe-card').count(), 18);
+  assert.equal(await page.locator('.saved-recipe-card').count(), 21);
   await page.screenshot({ path: '/tmp/stillwell-saved-recipes.png' });
   await page.getByRole('button', { name: 'View Chocolate Coconut Shake' }).click();
   await page.getByRole('dialog', { name: 'Chocolate Coconut Shake' }).getByText('2 soft dates', { exact: true }).waitFor();
@@ -86,6 +87,31 @@ try {
   await page.getByRole('button', { name: 'Groceries', exact: true }).click();
   await page.getByRole('heading', { name: 'Groceries', exact: true }).waitFor();
   await page.getByRole('heading', { name: 'Shake bases' }).waitFor();
+  await page.getByRole('link', { name: 'Browse saved product links and diet costs' }).click();
+  await page.getByRole('heading', { name: 'Food references', exact: true }).waitFor();
+  assert.equal(await page.locator('.food-product').count(), 59);
+  assert.equal(await page.locator('.food-product a').count(), 58);
+  assert.equal(await page.locator('.food-product a[href="https://amzn.to/4cDunFt"]').count(), 2);
+  await page.getByText('Incomplete Blinkit link', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Meal plans and costs', exact: true }).click();
+  await page.getByText('₹120', { exact: true }).waitFor();
+  await page.getByText('₹145 (± ₹20)', { exact: true }).waitFor();
+  await page.getByText('3,100 kcal', { exact: true }).waitFor();
+  await page.setViewportSize({ width: 320, height: 844 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.getByRole('button', { name: 'Original text', exact: true }).click();
+  const originalFile = await readFile(new URL('../src/foodReference.txt', import.meta.url));
+  assert.equal(await page.locator('.food-source-text').textContent(), originalFile.toString('utf8'));
+  const sourceHref = await page.getByRole('link', { name: 'Download original text' }).getAttribute('href');
+  const sourceResponse = await page.request.get(new URL(sourceHref, base).href);
+  assert.deepEqual(await sourceResponse.body(), originalFile);
+  await page.getByRole('button', { name: 'Saved recipes', exact: true }).click();
+  await page.getByRole('button', { name: 'View The Dandy Shake', exact: true }).click();
+  const dandy = page.getByRole('dialog', { name: 'The Dandy Shake' });
+  await dandy.getByText('1,012', { exact: true }).waitFor();
+  await dandy.getByText(/64 g as listed/).waitFor();
+  await dandy.getByRole('button', { name: 'Close recipe' }).click();
+  await page.setViewportSize({ width: 1440, height: 960 });
 
   await nav('Today’s Timeline').click();
   await page.getByRole('heading', { name: 'Strawberry Chia shake', exact: true }).waitFor();
