@@ -168,6 +168,13 @@ try {
   await page.getByRole('heading', { name: 'Morning routine' }).waitFor();
   await page.getByRole('heading', { name: 'Night routine' }).waitFor();
   await page.getByText(/Reapply every two hours outdoors/).waitFor();
+  const budgetSkinCare = page.getByRole('region', { name: 'Budget alternatives' });
+  await budgetSkinCare.getByText(/Dove Cream Beauty Bathing Bar/).waitFor();
+  await budgetSkinCare.getByText(/Dermatouch SPF 50 Gel/).waitFor();
+  await budgetSkinCare.getByText(/Nivea Soft Cream/).waitFor();
+  for (const price of ['₹50 – ₹65', '₹140 – ₹175', '₹60 – ₹100']) {
+    await budgetSkinCare.getByText(price, { exact: true }).waitFor();
+  }
   assert.equal(await nav('Skin care').getAttribute('aria-current'), 'page');
   for (const width of [320, 721, 1440]) {
     await page.setViewportSize({ width, height: 844 });

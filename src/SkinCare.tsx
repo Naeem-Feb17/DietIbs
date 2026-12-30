@@ -1,5 +1,26 @@
-import { Clock3, Droplets, Leaf, Moon, Shield, Sun } from 'lucide-react';
+import { Clock3, Droplets, Leaf, Moon, Shield, Sun, Wallet } from 'lucide-react';
 import { SectionIntro } from './Tabs.tsx';
+
+const budgetOptions = [
+  {
+    step: 'Cleanser',
+    options: 'Dove Cream Beauty Bathing Bar (75g–100g)',
+    price: '₹50 – ₹65',
+    note: 'pH-balanced, gentle, and non-drying. Works like a mild face wash and lasts about 1.5–2 months.',
+  },
+  {
+    step: 'Sunscreen',
+    options: 'Conscious Chemist Niacinamide Sunscreen SPF 50 (20g–30g) or Dermatouch SPF 50 Gel (30g)',
+    price: '₹140 – ₹175',
+    note: 'SPF 50 broad-spectrum protection was the reason for choosing these options over products priced at ₹400 or more.',
+  },
+  {
+    step: 'Moisturizer',
+    options: 'Vaseline Deep Moisture Lotion (100 ml) or Nivea Soft Cream (25 ml–50 ml)',
+    price: '₹60 – ₹100',
+    note: 'Lightweight, readily available at local kirana and medical stores, and suitable for face and hands according to your notes.',
+  },
+] as const;
 
 export function SkinCare() {
   return <>
@@ -41,6 +62,22 @@ export function SkinCare() {
             <p>Apply moisturizer to your face and hands before bed. Options include Cetaphil Moisturising Cream and Simple Hydrating Light Moisturiser.</p>
           </li>
         </ol>
+      </section>
+
+      <section className="panel skin-card skin-budget" aria-labelledby="skin-budget-heading">
+        <header className="aside-heading">
+          <span className="icon-tile icon-sage"><Wallet size={20} /></span>
+          <h2 id="skin-budget-heading">Budget alternatives</h2>
+        </header>
+        <p className="skin-budget-intro">Product notes and approximate prices from your list.</p>
+        <div className="skin-budget-grid">
+          {budgetOptions.map(({ step, options, price, note }) => <article className="skin-budget-option" key={step}>
+            <div className="skin-budget-label"><h3>{step}</h3><span className="skin-budget-price">{price}</span></div>
+            <p className="skin-budget-product">{options}</p>
+            <p>{note}</p>
+          </article>)}
+        </div>
+        <p className="skin-budget-intro">Check the sunscreen pack for broad-spectrum protection and follow the product label for face use.</p>
       </section>
 
       <section className="panel skin-card" aria-labelledby="skin-body">
