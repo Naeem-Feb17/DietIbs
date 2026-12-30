@@ -3,6 +3,7 @@ android/
 dist/
 dist-static/
 docs/
+downloads/
 *.apk
 *.p12
 *.jks

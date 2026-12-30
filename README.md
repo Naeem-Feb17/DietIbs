@@ -2,6 +2,10 @@
 
 Stillwell helps people with irritable bowel syndrome (IBS) plan meals for gradual weight gain. It schedules food and water breaks around sleep and workouts, tracks calories and protein, and lets you record how you felt after eating.
 
+**[Download Stillwell 1.0.0 for Android (APK, 1.5 MB)](https://raw.githubusercontent.com/Naeem-Feb17/DietIbs/main/downloads/Stillwell-1.0.0.apk)** · [SHA-256 checksum](downloads/Stillwell-1.0.0.apk.sha256)
+
+Open the signed APK on Android 8.0 or later with an up-to-date Android System WebView. For future updates, install over the existing app to keep your local logs.
+
 ![Desktop timeline with three logged meals, nutrition progress, a gut check-in, and a pre-workout snack due in 15 minutes](docs/screenshots/timeline.png)
 
 ## Plan your day

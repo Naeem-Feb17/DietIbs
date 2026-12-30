@@ -4,6 +4,7 @@ dist-static/
 .vercel/
 android/build/
 *.apk
+!downloads/Stillwell-1.0.0.apk
 *.jks
 *.p12
 *.keystore
